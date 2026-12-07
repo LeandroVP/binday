@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>binday prototype</title>
+<meta name="claude:search" content="Clickable high-fidelity prototype of binday, an Android app that reminds Basel residents before waste collection days. Click through onboarding, address search, waste types, reminder settings, home, settings and notifications, in German or English, or view all screens side by side with design notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* VOICE work: a product prototype a client reviews, calm and exact
+   IDEA a shipped Android app on a review bench, with the spec sheet beside it
+   PICTURE the live phone, clickable, with an annotation card next to it
+   COLOUR white ground, cobalt #1d3fd8 header band, kraft #b9772f for paper & carton, type colours from the design system
+   TYPE Space Grotesk for the bench, Roboto inside the phone
+   LAYOUT laptop: screen list | phone | notes; 720px: phone | notes with list on top; phone: list, phone, notes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0e14);--ink:light-dark(#14161c,#e7e9f0);--ink2:light-dark(#575c6b,#a9aebd);--p:light-dark(#1d3fd8,#9fb0ff);--onp:light-dark(#ffffff,#0a1458);--s1:light-dark(#ffffff,#111318);--s2:light-dark(#f2f4fb,#1b1e26);--line:light-dark(#dfe3ee,#2a2e3a);--band:light-dark(#1d3fd8,#14257f);--warnbg:light-dark(#ffefd6,#3a2a10);--warn:light-dark(#8a4b00,#ffc677);--dangbg:light-dark(#fde7e5,#3b1512);--dang:light-dark(#b3261e,#ffb4ab)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.band{background:var(--band);color:#fff;padding:22px max(5vw,16px)}
+.band .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.band h1{margin:0;font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.02em}
+.band p{margin:6px 0 0;opacity:.9;max-width:60ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid #fff;border-radius:22px;overflow:hidden}
+.seg button{background:none;border:0;color:#fff;padding:9px 16px;min-height:44px}
+.seg button[aria-pressed=true]{background:#fff;color:#14257f;font-weight:700}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:#fff}
+main{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 48px}
+.stage{display:grid;grid-template-columns:200px 380px minmax(0,1fr);gap:32px;align-items:start}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;min-height:44px;color:var(--ink2)}
+.nav button[aria-current=true]{background:var(--s2);color:var(--ink);font-weight:700}
+.note{background:var(--s2);border-radius:16px;padding:24px;position:sticky;top:16px}
+.note h2{margin:0 0 4px;font-size:28px;line-height:1.1}
+.note .refs{color:var(--p);font-weight:600;margin:0 0 12px}
+.note ul{margin:0;padding-left:20px}
+.note li{margin:6px 0}
+.small{font-size:13px;color:var(--ink2);margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:28px 20px}
+.cell{cursor:pointer;border-radius:12px}
+.cell .phone{zoom:.72;pointer-events:none}
+.cell>b{display:block;margin-top:8px}
+.cell>span{font-size:13px;color:var(--ink2)}
+/* phone */
+.phone{width:360px;height:760px;border:10px solid #0b0b0d;border-radius:42px;overflow:hidden;position:relative;background:var(--s1);box-shadow:0 2px 0 #2a2a30,0 18px 40px -18px rgba(10,20,80,.35);font-family:Roboto,system-ui,sans-serif;font-size:16px;line-height:1.5;color:var(--ink)}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column}
+.sb{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:13px;font-weight:500;flex:none}
+.sb i{display:inline-flex;gap:5px;font-style:normal}
+.ab{display:flex;align-items:center;gap:4px;height:56px;padding:0 4px 0 4px;flex:none}
+.ab h3{margin:0 0 0 8px;font-size:20px;font-weight:600;flex:1}
+.ib{width:48px;height:48px;border:0;background:none;border-radius:24px;display:grid;place-items:center}
+.body{flex:1;overflow:auto;padding:0 16px 16px}
+.foot{padding:12px 16px 20px;display:grid;gap:8px;flex:none}
+.btn{min-height:48px;border-radius:24px;border:0;background:var(--p);color:var(--onp);font-weight:600;font-size:16px;padding:0 20px}
+.btn[disabled]{opacity:.38;cursor:default}
+.btn.out{background:none;color:var(--p);border:1.5px solid var(--line)}
+.btn.txt{background:none;color:var(--p)}
+.disp{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.01em}
+.lbl{font-size:13px;line-height:18px;font-weight:500;color:var(--ink2)}
+.inp{display:flex;align-items:center;gap:10px;border:1.5px solid var(--p);border-radius:28px;padding:0 16px;height:52px}
+.inp input{border:0;background:none;font:inherit;color:inherit;flex:1;outline:0}
+.row{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 4px;border:0;background:none;width:100%;text-align:left;border-bottom:1px solid var(--line)}
+.row .t{flex:1}
+.row .t small{display:block;font-size:13px;color:var(--ink2)}
+.dot{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;color:#fff}
+.box{width:24px;height:24px;border-radius:6px;border:2px solid var(--ink2);display:grid;place-items:center;flex:none}
+.box.on{background:var(--p);border-color:var(--p);color:var(--onp)}
+.card{background:var(--s2);border-radius:16px;padding:14px 14px 12px 20px;margin-bottom:12px;position:relative;overflow:hidden;border:0;width:100%;text-align:left;display:block}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.card .hd{display:flex;align-items:center;gap:10px}
+.card .hd b{font-weight:600;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:var(--s1);font-size:13px;font-weight:500;color:var(--ink)}
+.chip.add{color:var(--p);border-style:dashed}
+.banner{margin:0 0 12px;border-radius:12px;padding:12px 14px;display:flex;gap:10px;font-size:14px;line-height:20px;align-items:flex-start}
+.banner.w{background:var(--warnbg);color:var(--warn)}
+.banner.d{background:var(--dangbg);color:var(--dang)}
+.banner button{margin-left:auto;border:0;background:none;color:inherit;font-weight:700;min-height:32px}
+.ov{position:absolute;inset:0;background:rgba(5,8,20,.45);display:flex;flex-direction:column;justify-content:flex-end}
+.sheet{background:var(--s1);border-radius:28px 28px 0 0;padding:12px 20px 24px}
+.sheet .grab{width:32px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
+.sheet h4{margin:0 0 14px;font-size:20px;font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 16px}
+.opt{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:none;font-size:14px;font-weight:500}
+.opt[aria-pressed=true]{border-color:var(--p);background:color-mix(in srgb,var(--p) 14%,transparent);color:var(--p)}
+.time{font:600 28px Roboto,sans-serif;color:inherit;background:var(--s2);border:0;border-radius:12px;padding:8px 14px;width:100%}
+.dlg{margin:auto 24px;background:var(--s1);border-radius:28px;padding:24px}
+.dlg p{margin:12px 0 20px;font-size:20px;line-height:26px}
+.dlg .b2{display:grid;gap:8px}
+.lock{background:linear-gradient(160deg,#1d3fd8,#0b1550 70%);color:#fff;flex:1;padding:40px 16px;text-align:center}
+.lock .clk{font-size:76px;font-weight:300;line-height:1}
+.ntf{margin-top:40px;background:rgba(255,255,255,.94);color:#14161c;border-radius:22px;padding:14px 16px;text-align:left;border:0;width:100%;display:block}
+.ntf .lbl{color:#575c6b}
+.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:center;margin:10px 0}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:14px;background:var(--s2);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.share{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;text-align:center;font-size:13px}
+.share i{width:52px;height:52px;border-radius:26px;background:var(--s2);display:grid;place-items:center;margin:0 auto 6px;color:var(--p)}
+@media(max-width:980px){.stage{grid-template-columns:380px minmax(0,1fr)}.nav{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
+@media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.stage .phone{margin:0 auto}.note{position:static}.nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.nav button{flex:none}}
+@media(max-width:460px){.stage .phone{zoom:.86}}
+@media(max-width:380px){.stage .phone{zoom:.8}}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40%)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <div><h1>binday prototype</h1><p>Clickable mockups for v1. Tap inside the phone as you would on Android; notes on the right link each screen to the requirements.</p></div>
+  <div class="ctl">
+    <span class="seg" role="group" aria-label="View"><button id="vProto" data-a="view:proto">Prototype</button><button id="vGrid" data-a="view:grid">All screens</button></span>
+    <span class="seg" role="group" aria-label="App language"><button id="lEn" data-a="lang:en">English</button><button id="lDe" data-a="lang:de">Deutsch</button></span>
+    <label class="chk"><input type="checkbox" id="soon"> Dates end soon</label>
+    <label class="chk"><input type="checkbox" id="noti"> Notifications off</label>
+  </div>
+</div></header>
+<main>
+  <div id="proto" class="stage">
+    <nav class="nav" id="nav" aria-label="Screens"></nav>
+    <div class="phone" id="phone"></div>
+    <aside class="note" id="note"></aside>
+  </div>
+  <div id="grid" class="grid" hidden></div>
+  <p class="small">Sample address and collection dates for illustration only. The prototype's clock is fixed at Monday 7 December 2026, 18:30.</p>
+</main>
+<script>
+{
+const T0=new Date(2026,11,7);
+const TYPES={household:['#4b5563','bag'],paper:['#b9772f','box'],green:['#2f8a3c','leaf'],metal:['#0e7490','can'],bulky:['#7c3aed','sofa'],inert:['#9f1239','shard'],chipping:['#65a30d','branch']};
+const NEXT={household:[2026,12,8],paper:[2026,12,16],green:[2026,12,10],metal:[2026,12,21],bulky:[2026,12,14],inert:[2026,12,18],chipping:[2026,12,11]};
+const ADDR=[{s:'Steinenvorstadt 12',z:'4051 Basel',c:'Basel',ok:1,zone:'B'},{s:'Steinengraben 22',z:'4051 Basel',c:'Basel',ok:1,zone:'B'},{s:'Clarastrasse 5',z:'4058 Basel',c:'Basel',ok:1,zone:'D'},{s:'Spalenring 140',z:'4055 Basel',c:'Basel',ok:1,zone:'F'},{s:'Bahnhofstrasse 1',z:'8001 Zürich',c:'Zürich',ok:0},{s:'Steinackerstrasse 3',z:'8302 Kloten',c:'Kloten',ok:0}];
+const L={
+en:{names:{household:'Household waste',paper:'Paper & carton',green:'Green waste',metal:'Metal',bulky:'Bulky waste',inert:'Non-combustible waste',chipping:'Chipping service'},
+offs:['Same day','1 day before','2 days before','1 week before'],welT:'Never miss collection day',welB:'Choose your address and the waste you put out. binday reminds you before every collection, this year, next year and after.',start:'Get started',welP:'No account, no tracking. Free and open source.',addrT:'Your address',ph:'Street and number',hint:'Type at least 3 characters, for example “stein”, “clara” or “bahnhof”.',none:'No address found',attr:'Addresses © swisstopo',unsT:c=>c+' isn’t supported yet',unsB:'binday knows the collection dates for the city of Basel. More municipalities will follow.',sup:'Supported now',other:'Try another address',typT:'What do you put out?',typS:(a,z)=>'Collected at '+a+', zone '+z,next:'Next',cont:'Continue',least:'Choose at least one',remT:'When should we remind you?',remS:'Tap a reminder to change it. Add as many as you like.',add:'Add reminder',all:'Use for all types',perT:'Allow notifications',perB:'binday needs your permission to remind you. You only get the reminders you set, and a rare note when new dates are on their way.',sysQ:'Allow binday to send you notifications?',yes:'Allow',no:'Don’t allow',batT:'Keep binday running',batB:'Your phone may stop apps in the background to save battery. Allow binday so it can pick up next year’s dates by itself.',steps:['Tap “Open battery settings”','Choose binday','Select “Unrestricted”'],batO:'Open battery settings',later:'Later',known:d=>'Dates known until '+d,zone:'Zone',soon:'The next collection dates aren’t published yet. binday keeps checking every day.',off:'Notifications are off. You won’t get reminders.',on:'Turn on',exp:'Add to calendar',rel:n=>n==0?'today':n==1?'tomorrow':'in '+n+' days',newR:'New reminder',editR:'Edit reminder',when:'When',time:'Time',save:'Save',del:'Delete',setT:'Settings',sAddr:'Address',sTypes:'Waste types & reminders',sLang:'Language',langV:'English',sNot:'Notifications',onV:'On',offV:'Off',sPriv:'Privacy policy',sAbout:'About binday',abT:'About',lic:'Free and open-source software under the MIT license.',srcT:'Source code',dataT:'Data sources',dD:'Collection dates: Kanton Basel-Stadt, open data, CC BY 4.0',dA:'Addresses: © swisstopo',priv:'No account and no tracking. Your settings stay on this phone.',shT:'Share binday-pickups.ics',shS:n=>n+' collections until 31 Dec 2026',tg:['Calendar','Email','Files','Messages'],nt:(t,o)=>t+[' today',' tomorrow',' in 2 days',' in one week'][o],nb:(d,a)=>'Collection on '+d+' · '+a,now:'now',loc:'en-GB'},
+de:{names:{household:'Kehricht',paper:'Papier & Karton',green:'Grüngut',metal:'Metall',bulky:'Sperrgut',inert:'Unbrennbares',chipping:'Häckseldienst'},
+offs:['Am selben Tag','1 Tag vorher','2 Tage vorher','1 Woche vorher'],welT:'Nie mehr den Abfuhrtag verpassen',welB:'Wähle deine Adresse und was du rausstellst. binday erinnert dich vor jeder Abfuhr, dieses Jahr, nächstes Jahr und danach.',start:'Los geht’s',welP:'Kein Konto, kein Tracking. Gratis und Open Source.',addrT:'Deine Adresse',ph:'Strasse und Hausnummer',hint:'Mindestens 3 Zeichen, zum Beispiel «stein», «clara» oder «bahnhof».',none:'Keine Adresse gefunden',attr:'Adressen © swisstopo',unsT:c=>c+' wird noch nicht unterstützt',unsB:'binday kennt die Abfuhrtermine der Stadt Basel. Weitere Gemeinden folgen.',sup:'Bereits unterstützt',other:'Andere Adresse wählen',typT:'Was stellst du raus?',typS:(a,z)=>'Abfuhr bei '+a+', Zone '+z,next:'Nächste',cont:'Weiter',least:'Wähle mindestens eine',remT:'Wann sollen wir dich erinnern?',remS:'Tippe auf eine Erinnerung, um sie zu ändern. Füge so viele hinzu, wie du willst.',add:'Erinnerung hinzufügen',all:'Für alle Arten übernehmen',perT:'Mitteilungen erlauben',perB:'binday braucht deine Erlaubnis, um dich zu erinnern. Du erhältst nur deine Erinnerungen und selten einen Hinweis zu neuen Terminen.',sysQ:'binday erlauben, dir Mitteilungen zu senden?',yes:'Zulassen',no:'Nicht zulassen',batT:'binday aktiv lassen',batB:'Dein Handy stoppt eventuell Apps im Hintergrund, um Akku zu sparen. Erlaube binday, damit es die Termine fürs nächste Jahr selbst abholen kann.',steps:['Tippe auf «Akku-Einstellungen öffnen»','Wähle binday','Wähle «Nicht eingeschränkt»'],batO:'Akku-Einstellungen öffnen',later:'Später',known:d=>'Termine bekannt bis '+d,zone:'Zone',soon:'Die nächsten Abfuhrtermine sind noch nicht veröffentlicht. binday prüft täglich.',off:'Mitteilungen sind aus. Du erhältst keine Erinnerungen.',on:'Einschalten',exp:'Zum Kalender hinzufügen',rel:n=>n==0?'heute':n==1?'morgen':'in '+n+' Tagen',newR:'Neue Erinnerung',editR:'Erinnerung ändern',when:'Wann',time:'Uhrzeit',save:'Speichern',del:'Löschen',setT:'Einstellungen',sAddr:'Adresse',sTypes:'Abfallarten & Erinnerungen',sLang:'Sprache',langV:'Deutsch',sNot:'Mitteilungen',onV:'An',offV:'Aus',sPriv:'Datenschutz',sAbout:'Über binday',abT:'Über',lic:'Freie Open-Source-Software unter der MIT-Lizenz.',srcT:'Quellcode',dataT:'Datenquellen',dD:'Abfuhrtermine: Kanton Basel-Stadt, Open Data, CC BY 4.0',dA:'Adressen: © swisstopo',priv:'Kein Konto und kein Tracking. Deine Einstellungen bleiben auf diesem Handy.',shT:'binday-abfuhr.ics teilen',shS:n=>n+' Abfuhren bis 31. Dez. 2026',tg:['Kalender','E-Mail','Dateien','Nachrichten'],nt:(t,o)=>t+[' heute',' morgen',' in 2 Tagen',' in einer Woche'][o],nb:(d,a)=>'Abfuhr am '+d+' · '+a,now:'jetzt',loc:'de-CH'}};
+const OFFD=[0,1,2,7];
+const SCREENS=[
+['welcome','Welcome','US-8 AC1',['Shown on first start only.','Language follows the phone: German if the phone is set to German, otherwise English. Switch it with the toggle above.','States the privacy promise up front: no account, no tracking.']],
+['search','Address search','US-1 AC1–AC4',['Suggestions come from the official Swiss address register (swisstopo) after 3 characters, debounced.','Try “stein” for Basel addresses or “bahnhof” for an address in Zürich.','Without internet an inline message with Retry appears; the typed text is kept.']],
+['unsupported','Not supported yet','US-1 AC3',['Shown for an address outside Basel. Nothing is stored.','Lists the municipalities binday already supports.']],
+['types','Waste types','US-2 AC1–AC3',['Only the types collected in this zone are listed, each with its next date to help decide.','Continue stays disabled until at least one type is selected.']],
+['reminders','Reminders','US-3 AC1–AC4',['Every new type starts with 1 day before at 19:00 (decision D3).','Tap a chip to edit it, the dashed chip to add another; there is no upper limit.','“Use for all types” copies this type’s reminders to every selected type.']],
+['permission','Allow notifications','US-4 AC5',['Explains why before Android 13+ shows its system dialog.','If denied, setup continues and Home shows a red banner until notifications are turned on.']],
+['battery','Battery guide','US-5 AC5',['Only shown on brands whose battery savers are known to stop background work, such as Xiaomi, Huawei and Samsung.','Opens the right Android settings page directly, so next year’s dates are picked up without opening the app.']],
+['home','Home','US-6 AC1–AC3, US-5 AC3, US-4 AC5',['Cards are sorted by next collection; the date is the largest thing on screen.','Tap a card to change its reminders.','Tick “Dates end soon” or “Notifications off” above to see the banners.','Works offline with the last known data.']],
+['editor','Reminder editor','US-3 AC1–AC4',['All reminders of one waste type. Tap one to edit, or add more.','Changes re-plan the phone’s scheduled notifications at once.']],
+['sheet','Edit reminder sheet','US-3 AC1',['Day offset: same day, 1 day, 2 days or 1 week before.','Time is set with the Android time picker.']],
+['app-settings','Settings','US-9 AC1, US-8 AC2',['Tap Language to switch between Deutsch and English instantly.','Changing the address restarts the address step and keeps reminders where the types still exist.']],
+['about','About & data sources','US-9 AC2–AC3',['App version, MIT license, link to the source code.','Required attributions for Kanton Basel-Stadt (CC BY 4.0) and swisstopo.']],
+['export','Add to calendar','US-7 AC1–AC2',['Creates an .ics file of all known upcoming collections of the selected types.','Handed to the Android share sheet, so any calendar or email app can take it.']],
+['notification','Notification','US-4 AC1–AC4',['Fires at the configured time even when the app is closed or the phone has restarted.','Title gives type and day, body gives date and address. Tap opens Home.']]];
+let st={view:'proto',screen:'welcome',lang:'en',q:'',addr:0,uns:4,types:['household','paper'],rules:{household:[{o:1,t:'19:00'}],paper:[{o:1,t:'19:00'},{o:0,t:'07:00'}]},edit:'paper',sheet:null,dlg:false,soon:false,noti:false};
+const I={bag:'<path d="M6 9h12l-1 11H7z"/><path d="M9 9c0-3 1-5 3-5s3 2 3 5"/>',box:'<path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/>',leaf:'<path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14zM5 19l8-8"/>',can:'<path d="M7 5h10v15H7zM7 8h10M7 17h10"/>',sofa:'<path d="M4 11V8a2 2 0 012-2h12a2 2 0 012 2v3M3 11h18v6H3zM5 17v2M19 17v2"/>',shard:'<path d="M4 20l5-15 4 6 3-3 4 12z"/>',branch:'<path d="M4 20L18 6M10 14l-4-2M14 10l1-5M18 6l2-1"/>',bell:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',pin:'<path d="M12 21s-6-6.5-6-11a6 6 0 0112 0c0 4.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',back:'<path d="M15 5l-7 7 7 7"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',chev:'<path d="M9 5l7 7-7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>',check:'<path d="M5 12l5 5 9-10"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',mail:'<path d="M3 6h18v12H3zM3 6l9 7 9-7"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',warn:'<path d="M12 3l10 18H2zM12 10v5M12 18v.5"/>',boff:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0M3 3l18 18"/>',bat:'<path d="M3 8h15v8H3zM18 11h2v2h-2M6 11h6"/>',code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'};
+const ico=(n,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=()=>L[st.lang];
+const dt=a=>new Date(a[0],a[1]-1,a[2]);
+const fd=(d,o)=>d.toLocaleDateString(t().loc,o||{weekday:'short',day:'numeric',month:'short'});
+const days=d=>Math.round((d-T0)/864e5);
+const addr=()=>ADDR[st.addr];
+const nm=k=>t().names[k];
+const dot=k=>`<span class="dot" style="background:${TYPES[k][0]}">${ico(TYPES[k][1],22)}</span>`;
+const rl=r=>`${t().offs[OFFD.indexOf(r.o)]} · ${r.t}`;
+const logo=s=>`<svg viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#1d3fd8"/><path d="M20 24h24l-3 26H23z" fill="#fff"/><rect x="17" y="18" width="30" height="6" rx="3" fill="#fff"/><path d="M26 36l5 5 9-10" fill="none" stroke="#1d3fd8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const sb=(dark)=>`<div class="sb" ${dark?'style="background:#1d3fd8;color:#fff"':''}><span>18:30</span><i>${ico('bat',16)}</i></div>`;
+const ab=(title,back,act)=>`<div class="ab">${back?`<button class="ib" data-a="go:${back}" aria-label="Back">${ico('back')}</button>`:''}<h3>${title}</h3>${act||''}</div>`;
+const hero=()=>`<svg viewBox="0 0 320 230" width="100%" height="230" aria-hidden="true"><ellipse cx="160" cy="214" rx="130" ry="12" fill="var(--s2)"/><g transform="translate(70 18)"><rect x="6" y="10" width="170" height="160" rx="16" fill="#0f2aa8"/><rect width="170" height="160" rx="16" fill="#fff" stroke="#dfe3ee" stroke-width="2"/><path d="M0 16a16 16 0 0116-16h138a16 16 0 0116 16v26H0z" fill="#1d3fd8"/><circle cx="45" cy="0" r="7" fill="#14257f"/><circle cx="125" cy="0" r="7" fill="#14257f"/><text x="85" y="30" text-anchor="middle" font-family="Roboto" font-size="15" font-weight="600" fill="#fff">${esc(fd(new Date(2026,11,16),{month:'long'}))}</text><text x="85" y="122" text-anchor="middle" font-family="Roboto" font-size="74" font-weight="700" fill="#14161c">16</text><text x="85" y="148" text-anchor="middle" font-family="Roboto" font-size="14" fill="#575c6b">${esc(fd(new Date(2026,11,16),{weekday:'long'}))}</text></g><g transform="translate(26 120)"><path d="M0 26l46-20 46 20v52l-46 20L0 78z" fill="#b9772f"/><path d="M46 46l46-20v52l-46 20z" fill="#8f5a1f"/><path d="M0 26l46 20 46-20-46-20z" fill="#d9a05c"/><path d="M46 46v52" stroke="#7a4a16" stroke-width="2"/><path d="M14 20l46 20" stroke="#f3cf9c" stroke-width="6" opacity=".7"/></g><g transform="translate(232 112)"><circle cx="30" cy="30" r="30" fill="#ffd24d"/><path d="M18 38v-10a12 12 0 0124 0v10l4 4H14zM26 46a4 4 0 008 0" fill="#14161c"/></g></svg>`;
+function screen(id,live){
+  const x=t(),a=addr();let b='',ov='';
+  if(id==='welcome'){b=`${sb()}<div class="body" style="padding-top:24px">${logo(48)}${hero()}<div class="disp" style="margin-top:8px">${x.welT}</div><p>${x.welB}</p><p class="lbl">${ico('shield',16)} ${x.welP}</p></div><div class="foot"><button class="btn" data-a="go:search">${x.start}</button></div>`}
+  else if(id==='search'){b=`${sb()}${ab(x.addrT,'welcome')}<div class="body"><label class="inp">${ico('search')}<input ${live?'id="q"':''} placeholder="${x.ph}" value="${esc(live?st.q:'stein')}" autocomplete="off" aria-label="${x.ph}"></label><div ${live?'id="sugg"':''}>${sugg(live?st.q:'stein')}</div></div><div class="foot"><span class="lbl">${x.attr}</span></div>`}
+  else if(id==='unsupported'){const u=ADDR[st.uns];b=`${sb()}${ab('','search')}<div class="body" style="padding-top:24px"><span class="dot" style="background:var(--s2);color:var(--p);width:64px;height:64px;border-radius:32px">${ico('pin',30)}</span><div class="disp" style="margin-top:20px">${esc(x.unsT(u.c))}</div><p>${x.unsB}</p><p class="lbl">${x.sup}</p><div class="row">${ico('check')}<span class="t">Basel</span></div></div><div class="foot"><button class="btn" data-a="go:search">${x.other}</button></div>`}
+  else if(id==='types'){const n=st.types.length;b=`${sb()}${ab(x.typT,'search')}<div class="body"><p class="lbl" style="margin-top:0">${esc(x.typS(a.s,a.zone))}</p>${Object.keys(TYPES).map(k=>`<button class="row" data-a="type:${k}" role="checkbox" aria-checked="${st.types.includes(k)}">${dot(k)}<span class="t">${nm(k)}<small>${x.next}: ${fd(dt(NEXT[k]))}</small></span><span class="box ${st.types.includes(k)?'on':''}">${st.types.includes(k)?ico('check',16):''}</span></button>`).join('')}</div><div class="foot">${n?'':`<span class="lbl" style="text-align:center">${x.least}</span>`}<button class="btn" data-a="go:reminders" ${n?'':'disabled'}>${x.cont}</button></div>`}
+  else if(id==='reminders'){b=`${sb()}${ab(x.remT,'types')}<div class="body"><p class="lbl" style="margin-top:0">${x.remS}</p>${st.types.map(k=>`<div class="card" style="--c:${TYPES[k][0]}"><div class="hd">${dot(k)}<b>${nm(k)}</b></div><div class="chips">${(st.rules[k]||[]).map((r,i)=>`<button class="chip" data-a="rule:${k}:${i}">${ico('bell',16)}${rl(r)}</button>`).join('')}<button class="chip add" data-a="newrule:${k}">${ico('plus',16)}${x.add}</button></div>${st.types.length>1?`<button class="btn txt" style="min-height:40px;padding:0;margin-top:6px" data-a="all:${k}">${x.all}</button>`:''}</div>`).join('')}</div><div class="foot"><button class="btn" data-a="go:permission">${x.cont}</button></div>`}
+  else if(id==='permission'){b=`${sb()}<div class="body" style="padding-top:48px"><span class="dot" style="background:#ffd24d;color:#14161c;width:72px;height:72px;border-radius:36px">${ico('bell',34)}</span><div class="disp" style="margin-top:24px">${x.perT}</div><p>${x.perB}</p><div class="ntf" style="background:var(--s2);color:var(--ink);margin-top:24px"><span class="lbl">binday · ${x.now}</span><div style="font-weight:600">${esc(x.nt(nm('paper'),1))}</div><div style="font-size:14px">${esc(x.nb(fd(dt(NEXT.paper)),a.s))}</div></div></div><div class="foot"><button class="btn" data-a="allow">${x.perT}</button></div>`;if(live&&st.dlg)ov=`<div class="ov" style="justify-content:center"><div class="dlg">${logo(32)}<p>${x.sysQ}</p><div class="b2"><button class="btn" data-a="sys:1">${x.yes}</button><button class="btn out" data-a="sys:0">${x.no}</button></div></div></div>`}
+  else if(id==='battery'){b=`${sb()}<div class="body" style="padding-top:48px"><span class="dot" style="background:var(--s2);color:var(--p);width:72px;height:72px;border-radius:36px">${ico('bat',34)}</span><div class="disp" style="margin-top:24px">${x.batT}</div><p>${x.batB}</p><ol class="steps">${x.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div><div class="foot"><button class="btn" data-a="go:home">${x.batO}</button><button class="btn txt" data-a="go:home">${x.later}</button></div>`}
+  else if(id==='home'||id==='export'){const ks=[...st.types].sort((p,q)=>dt(NEXT[p])-dt(NEXT[q]));b=`${sb()}${ab('binday','',`<button class="ib" data-a="go:app-settings" aria-label="${x.setT}">${ico('gear')}</button>`)}<div class="body">${st.noti?`<div class="banner d">${ico('boff',20)}<span>${x.off}</span><button data-a="noti">${x.on}</button></div>`:''}${st.soon?`<div class="banner w">${ico('warn',20)}<span>${x.soon}</span></div>`:''}<div class="row" style="border:0;padding-top:0">${ico('pin')}<span class="t">${esc(a.s+', '+a.z)}<small>${x.zone} ${a.zone} · ${x.known(fd(new Date(2026,11,31),{day:'numeric',month:'short',year:'numeric'}))}</small></span></div>${ks.map(k=>{const d=dt(NEXT[k]);return `<button class="card" style="--c:${TYPES[k][0]}" data-a="edit:${k}"><span class="hd">${dot(k)}<b>${nm(k)}</b>${ico('chev',20)}</span><span style="display:block;margin-top:8px" class="disp">${fd(d)}</span><span class="lbl">${x.rel(days(d))}</span><span class="chips">${(st.rules[k]||[]).map(r=>`<span class="chip">${ico('bell',16)}${rl(r)}</span>`).join('')}</span></button>`}).join('')}</div><div class="foot"><button class="btn out" data-a="go:export">${ico('cal',18)} ${x.exp}</button></div>`;if(id==='export')ov=`<div class="ov" data-a="go:home"><div class="sheet"><div class="grab"></div><h4>${x.shT}</h4><span class="lbl">${esc(x.shS(18))}</span><div class="share">${[['cal',0],['mail',1],['folder',2],['chat',3]].map(([ic,i])=>`<span><i>${ico(ic)}</i>${x.tg[i]}</span>`).join('')}</div></div></div>`}
+  else if(id==='editor'||id==='sheet'){const k=st.edit;b=`${sb()}${ab(nm(k),'home')}<div class="body"><div class="card" style="--c:${TYPES[k][0]}"><span class="hd">${dot(k)}<b>${x.next}: ${fd(dt(NEXT[k]),{weekday:'long',day:'numeric',month:'long'})}</b></span></div>${(st.rules[k]||[]).map((r,i)=>`<button class="row" data-a="rule:${k}:${i}">${ico('bell')}<span class="t">${t().offs[OFFD.indexOf(r.o)]}<small>${r.t}</small></span>${ico('chev',20)}</button>`).join('')}<button class="row" data-a="newrule:${k}" style="color:var(--p)">${ico('plus')}<span class="t">${x.add}</span></button></div><div class="foot">${st.types.length>1?`<button class="btn out" data-a="all:${k}">${x.all}</button>`:''}</div>`}
+  else if(id==='app-settings'){const rows=[['pin',x.sAddr,a.s,'go:search'],['bell',x.sTypes,st.types.map(nm).join(', '),'go:reminders'],['globe',x.sLang,x.langV,'swap'],['cal',x.exp,'','go:export'],['boff',x.sNot,st.noti?x.offV:x.onV,'noti'],['shield',x.sPriv,'','go:about'],['info',x.sAbout,'v1.0.0','go:about']];b=`${sb()}${ab(x.setT,'home')}<div class="body">${rows.map(r=>`<button class="row" data-a="${r[3]}">${ico(r[0])}<span class="t">${r[1]}${r[2]?`<small>${esc(r[2])}</small>`:''}</span>${ico('chev',20)}</button>`).join('')}</div>`}
+  else if(id==='about'){b=`${sb()}${ab(x.abT,'app-settings')}<div class="body" style="padding-top:16px">${logo(56)}<div class="disp" style="margin-top:12px">binday 1.0.0</div><p>${x.lic}</p><div class="row">${ico('code')}<span class="t">${x.srcT}<small>github.com/LeandroVP/binday</small></span></div><p class="lbl" style="margin-top:20px">${x.dataT}</p><div class="row">${ico('cal')}<span class="t" style="font-size:14px">${x.dD}</span></div><div class="row">${ico('pin')}<span class="t" style="font-size:14px">${x.dA}</span></div><p class="lbl" style="margin-top:20px">${ico('shield',16)} ${x.priv}</p></div>`}
+  else if(id==='notification'){const d=dt(NEXT.paper);b=`${sb(1)}<div class="lock"><div class="clk">19:00</div><div>${fd(new Date(2026,11,15),{weekday:'long',day:'numeric',month:'long'})}</div><button class="ntf" data-a="go:home"><span class="lbl" style="display:flex;gap:8px;align-items:center">${logo(18)} binday · ${x.now}</span><div style="font-weight:600;margin-top:4px">${esc(x.nt(nm('paper'),1))}</div><div style="font-size:14px">${esc(x.nb(fd(d),a.s))}</div></button></div>`}
+  const sh=live?st.sheet:(id==='sheet'?{k:'paper',i:0,o:1,t:'19:00'}:null);
+  if(sh&&(id==='editor'||id==='sheet'||id==='reminders'))ov=`<div class="ov"><div class="sheet" role="dialog" aria-label="${sh.i<0?x.newR:x.editR}"><div class="grab"></div><h4>${sh.i<0?x.newR:x.editR} · ${nm(sh.k)}</h4><span class="lbl">${x.when}</span><div class="opts">${OFFD.map((o,i)=>`<button class="opt" data-a="off:${o}" aria-pressed="${sh.o===o}">${x.offs[i]}</button>`).join('')}</div><label class="lbl" for="${live?'tm':''}">${x.time}</label><input class="time" type="time" ${live?'id="tm"':''} value="${sh.t}"><div class="foot" style="padding:16px 0 0;grid-template-columns:1fr 1fr"><button class="btn out" data-a="${sh.i<0?'close':'del'}">${sh.i<0?'×':x.del}</button><button class="btn" data-a="save">${x.save}</button></div></div></div>`;
+  return `<div class="scr">${b}</div>${ov}`;
+}
+function sugg(q){const x=t(),s=q.trim().toLowerCase();if(s.length<3)return `<p class="lbl">${x.hint}</p>`;const r=ADDR.map((a,i)=>[a,i]).filter(([a])=>(a.s+' '+a.z).toLowerCase().includes(s));return r.length?r.map(([a,i])=>`<button class="row" data-a="pick:${i}">${ico('pin')}<span class="t"><b style="font-weight:500">${esc(a.s)}</b><small>${esc(a.z)}</small></span></button>`).join(''):`<p class="lbl">${x.none}</p>`}
+const $=id=>document.getElementById(id);
+function render(){
+  const g=st.view==='grid';$('proto').hidden=g;$('grid').hidden=!g;
+  $('vProto').setAttribute('aria-pressed',!g);$('vGrid').setAttribute('aria-pressed',g);
+  $('lEn').setAttribute('aria-pressed',st.lang==='en');$('lDe').setAttribute('aria-pressed',st.lang==='de');
+  document.documentElement.lang=st.lang;$('soon').checked=st.soon;$('noti').checked=st.noti;
+  if(g){$('grid').innerHTML=SCREENS.map(s=>`<div class="cell" role="button" tabindex="0" aria-label="Open ${s[1]}" data-a="open:${s[0]}"><div class="phone">${screen(s[0],false)}</div><b>${s[1]}</b><span>${s[2]}</span></div>`).join('');}
+  else{
+    const m=SCREENS.find(s=>s[0]===st.screen)||SCREENS[0];
+    $('nav').innerHTML=SCREENS.map(s=>`<button data-a="go:${s[0]}" aria-current="${s[0]===m[0]}">${s[1]}</button>`).join('');
+    $('phone').innerHTML=screen(m[0],true);
+    $('note').innerHTML=`<h2>${m[1]}</h2><p class="refs">${m[2]}</p><ul>${m[3].map(n=>`<li>${n}</li>`).join('')}</ul>`;
+  }
+  const h=g?'all-screens':'screen-'+st.screen;if(location.hash!=='#'+h)history.replaceState(null,'','#'+h);
+}
+function go(id){st.screen=id;st.sheet=null;st.dlg=false;if(id==='sheet'){st.screen='editor';st.sheet={k:st.edit,i:0,o:st.rules[st.edit][0].o,t:st.rules[st.edit][0].t}}}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  if(el.classList.contains('ov')&&e.target!==el)return;
+  const [a,p,q]=el.dataset.a.split(':');
+  if(a==='go')go(p);
+  else if(a==='view')st.view=p;
+  else if(a==='open'){st.view='proto';go(p);scrollTo(0,0)}
+  else if(a==='lang')st.lang=p;
+  else if(a==='swap')st.lang=st.lang==='en'?'de':'en';
+  else if(a==='pick'){if(ADDR[p].ok){st.addr=+p;go('types')}else{st.uns=+p;go('unsupported')}}
+  else if(a==='type'){st.types=st.types.includes(p)?st.types.filter(k=>k!==p):[...st.types,p];if(!st.rules[p])st.rules[p]=[{o:1,t:'19:00'}]}
+  else if(a==='edit'){st.edit=p;go('editor')}
+  else if(a==='rule'){const r=st.rules[p][+q];st.sheet={k:p,i:+q,o:r.o,t:r.t}}
+  else if(a==='newrule')st.sheet={k:p,i:-1,o:1,t:'19:00'};
+  else if(a==='off'){st.sheet.o=+p;st.sheet.t=$('tm')?.value||st.sheet.t}
+  else if(a==='save'){const s=st.sheet,r={o:s.o,t:$('tm')?.value||s.t};if(s.i<0)st.rules[s.k].push(r);else st.rules[s.k][s.i]=r;st.sheet=null}
+  else if(a==='del'){st.rules[st.sheet.k].splice(st.sheet.i,1);st.sheet=null}
+  else if(a==='close')st.sheet=null;
+  else if(a==='all'){st.types.forEach(k=>{st.rules[k]=st.rules[p].map(r=>({...r}))})}
+  else if(a==='allow')st.dlg=true;
+  else if(a==='sys'){st.noti=p!=='1';go('battery')}
+  else if(a==='noti')st.noti=!st.noti;
+  render();
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cell')){e.preventDefault();e.target.click()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value;$('sugg').innerHTML=sugg(st.q)}});
+$('soon').addEventListener('change',e=>{st.soon=e.target.checked;if(st.view==='proto'&&!['home','export'].includes(st.screen))go('home');render()});
+$('noti').addEventListener('change',e=>{st.noti=e.target.checked;if(st.view==='proto'&&!['home','export','app-settings'].includes(st.screen))go('home');render()});
+function fromHash(){const h=location.hash.slice(1);if(h==='all-screens')st.view='grid';else if(h.startsWith('screen-')&&SCREENS.some(s=>s[0]===h.slice(7))){st.view='proto';go(h.slice(7))}}
+addEventListener('hashchange',()=>{fromHash();render()});
+if((navigator.language||'').toLowerCase().startsWith('de'))st.lang='de';
+fromHash();render();
+}
+</script>
+</body>
+</html>

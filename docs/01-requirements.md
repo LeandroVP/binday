@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In review |
+| **Status** | Approved (PR #20) |
 | **Product owner** | LeandroVP |
 | **Version** | 1.1 draft — 2026-12-07 (review round 1) |
 | **Related** | Issue #1 · Milestone *M1 Discovery & Design* |
