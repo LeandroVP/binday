@@ -1,4 +1,4 @@
-# binday (working title)
+# binday
 
 > A free, open-source mobile app that reminds you when to put out the trash in Switzerland.
 > Pick your address once, choose the waste types you care about (paper & carton, household waste, green waste…),
@@ -19,7 +19,7 @@
 
 | Document | Status |
 |---|---|
-| Requirements (`docs/01-requirements.md`) | In review |
+| [Requirements](docs/01-requirements.md) | In review |
 | UX flows & mockups (`docs/02-ux/`) | Planned |
 | Architecture & ADRs (`docs/03-architecture.md`, `docs/adr/`) | Planned |
 
