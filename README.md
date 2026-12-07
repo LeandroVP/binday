@@ -20,8 +20,8 @@
 | Document | Status |
 |---|---|
 | [Requirements](docs/01-requirements.md) | Approved |
-| [UX flows, design & prototype](docs/02-ux/README.md) — [open the prototype](https://leandrovp.github.io/binday/mockups/) | In review |
-| Architecture & ADRs (`docs/03-architecture.md`, `docs/adr/`) | Planned |
+| [UX flows, design & prototype](docs/02-ux/README.md) — [open the prototype](https://leandrovp.github.io/binday/mockups/) | Approved |
+| [Architecture](docs/03-architecture.md) & [decision records](docs/adr/README.md) | In review |
 
 ## Data sources
 
