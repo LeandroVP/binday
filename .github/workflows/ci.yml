@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Lint Markdown docs
+        run: npx --yes markdownlint-cli2 "**/*.md" "#node_modules" "#**/node_modules"
+
+      # App steps are added in the scaffold PR; they are skipped until package.json exists.
+      - name: Check for app
+        id: app
+        run: |
+          if [ -f package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      - name: App build & tests
+        if: steps.app.outputs.present == 'true'
+        run: npm ci && npm run lint && npm test && npm run build

@@ -1,0 +1,37 @@
+# binday (working title)
+
+> A free, open-source mobile app that reminds you when to put out the trash in Switzerland.
+> Pick your address once, choose the waste types you care about (paper & carton, household waste, green waste…),
+> set when you want to be reminded — and get notified on your phone, year after year, without opening the app again.
+
+**Status:** 🟡 Discovery & design — no app code yet. See the [project milestones](../../milestones).
+
+## Scope of v1
+
+- 📍 Basel-Stadt addresses (other cities later, via pluggable data providers)
+- 🤖 Android (free APK on GitHub Releases); iOS planned
+- 🔔 Several configurable reminders per waste type (e.g. the evening before at 20:00 *and* the same morning at 07:00)
+- 📅 Export pickup dates to your phone calendar
+- 🌐 German & English
+- 🔒 No account, no tracking, no server — everything stays on your phone
+
+## Documentation
+
+| Document | Status |
+|---|---|
+| Requirements (`docs/01-requirements.md`) | In review |
+| UX flows & mockups (`docs/02-ux/`) | Planned |
+| Architecture & ADRs (`docs/03-architecture.md`, `docs/adr/`) | Planned |
+
+## Data sources
+
+- Collection dates: [Kanton Basel-Stadt open data](https://data.bs.ch/explore/dataset/100096/) — CC BY 4.0
+- Address search: [swisstopo / geo.admin.ch](https://docs.geo.admin.ch/access-data/search.html) — © swisstopo
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). `main` is protected: every change goes through a pull request with passing checks.
+
+## License
+
+[MIT](LICENSE)
