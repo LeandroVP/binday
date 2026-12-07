@@ -19,7 +19,7 @@
 
 | Document | Status |
 |---|---|
-| Requirements (`docs/01-requirements.md`) | In review |
+| [Requirements](docs/01-requirements.md) | In review |
 | UX flows & mockups (`docs/02-ux/`) | Planned |
 | Architecture & ADRs (`docs/03-architecture.md`, `docs/adr/`) | Planned |
 
