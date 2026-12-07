@@ -1,4 +1,4 @@
-# binday (working title)
+# binday
 
 > A free, open-source mobile app that reminds you when to put out the trash in Switzerland.
 > Pick your address once, choose the waste types you care about (paper & carton, household waste, green waste…),

@@ -1,10 +1,10 @@
-# Requirements — binday (working title) v1
+# Requirements — binday v1
 
 | | |
 |---|---|
 | **Status** | In review |
 | **Product owner** | LeandroVP |
-| **Version** | 1.0 draft — 2026-12-07 |
+| **Version** | 1.1 draft — 2026-12-07 (review round 1) |
 | **Related** | Issue #1 · Milestone *M1 Discovery & Design* |
 
 ## 1. Vision
@@ -97,10 +97,10 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 
 > As a user, I don't want to open the app again once it is configured; it should pick up next year's dates by itself.
 
-- **AC1** The app checks for new collection dates at least once a day in the background, without the user opening it.
+- **AC1** Starting **two weeks before the last known collection date**, the app checks online for new collection dates once a day in the background, without the user opening it, until new dates are found. Outside this window the app does not check online.
 - **AC2** When new dates are found (e.g. next year's), reminders for them are scheduled automatically using the existing settings.
-- **AC3** If known dates end within 30 days and no new dates are published yet, the user gets **one** notification explaining that the app keeps checking. The home screen shows the same information.
-- **AC4** If the background check has not succeeded for 7 days, the user gets a notification asking to open the app.
+- **AC3** If known dates end within **two weeks** and no new dates are published yet, the user gets **one** notification explaining that the app keeps checking. The home screen shows the same information.
+- **AC4** If, within the two weeks before the last known date, the background check has not succeeded for 7 days, the user gets a notification asking to open the app. Outside this window, no such notification is sent.
 - **AC5** During setup, on phones whose battery saver is known to stop background tasks, the app explains how to exempt it.
 
 ### US-6 See what's next (#14)
@@ -142,7 +142,7 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 | NF2 | Privacy | No account, no analytics, no tracking, no ads. All settings stay on the phone. The address coordinates are sent only to the address and collection-date services. GDPR / Swiss FADP compliant by design. |
 | NF3 | Reliability | Reminders fire with the app closed, after a reboot and while offline (for already known dates). |
 | NF4 | Offline | After setup, the app works offline with the last known data. |
-| NF5 | Battery | Background activity is limited to one short check per day. |
+| NF5 | Battery & data | No background internet use outside the two weeks before the last known date (see US-5). Inside that window, one short online check per day until new dates are found. Keeping the phone's list of scheduled reminders topped up happens on the phone without internet. |
 | NF6 | Platform | Android 8.0 (API 26) or newer. The code base must allow an iOS build later without rewriting. |
 | NF7 | Accessibility | WCAG 2.1 AA contrast, touch targets ≥ 48 dp, screen-reader labels, supports system font scaling. |
 | NF8 | Performance | Cold start to home screen < 2 s on a mid-range phone. |
@@ -160,18 +160,19 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Basel's open data currently ends on **2026-12-31**; the 2027 dates are not published there yet (last year's update came in May). | No reminders in early 2027. | Repository holds supplement files transcribed from the official PDF calendar, published on GitHub Pages. A weekly automated check detects when the open data is updated. US-5 AC3 informs the user. |
+| Basel's open data currently ends on **2026-12-31**; the 2027 dates are not published there yet (last year's update came in May). | No reminders in early 2027. | Repository holds supplement files transcribed from the official PDF calendar, published on GitHub Pages. A weekly automated check detects when the open data is updated. Daily checks start two weeks before the last known date (US-5 AC1); US-5 AC3 informs the user. |
 | Android battery savers (Xiaomi, Huawei, Samsung…) may stop background tasks. | Next year's dates not picked up. | US-5 AC4 and AC5. |
 | Data source changes its format or endpoint. | No new dates. | Automated tests against recorded data; weekly check fails visibly in GitHub; supplement files as fallback. |
 | Side-loading an APK requires users to allow "install unknown apps". | Friction for non-technical users. | Step-by-step instructions in the README; Google Play or F-Droid later. |
 
-## 9. Open questions
+## 9. Decisions from review
 
-| # | Question | Owner |
+| # | Question | Decision |
 |---|---|---|
-| Q1 | Final app name (issue #2) | Product owner |
-| Q2 | Are paper and carton always collected together in Basel? The open data has one type "Papierabfuhr". We will verify against the official calendar and show them as **"Paper & carton"** unless they differ. | Engineering |
-| Q3 | Is "1 day before at 19:00" the right default reminder? | Product owner |
+| D1 | Final app name (issue #2) | **binday** |
+| D2 | Are paper and carton collected together in Basel? | Yes. Shown as one waste type, **"Paper & carton"**. |
+| D3 | Default reminder for a newly selected waste type | **1 day before at 19:00** |
+| D4 | How often to check for new dates | Daily, only from two weeks before the last known date until new dates are found |
 
 ## 10. Success criteria for v1
 
