@@ -9,19 +9,19 @@
 ## Scope of v1
 
 - 📍 Basel-Stadt addresses (other cities later, via pluggable data providers)
-- 🤖 Android (free APK on GitHub Releases); iOS planned
+- 🤖 Android, built to Google Play standards (free APK on GitHub Releases for now); iOS planned. Requires Google Play services.
 - 🔔 Several configurable reminders per waste type (e.g. the evening before at 20:00 *and* the same morning at 07:00)
 - 📅 Export pickup dates to your phone calendar
 - 🌐 German & English
-- 🔒 No account, no tracking, no server — everything stays on your phone
+- 🔒 No account, no tracking. Reminders are sent by binday's small backend in Switzerland, which stores only your collection zone and reminder settings, never your address.
 
 ## Documentation
 
 | Document | Status |
 |---|---|
-| [Requirements](docs/01-requirements.md) | Approved |
-| [UX flows, design & prototype](docs/02-ux/README.md) — [open the prototype](https://leandrovp.github.io/binday/mockups/) | In review |
-| Architecture & ADRs (`docs/03-architecture.md`, `docs/adr/`) | Planned |
+| [Requirements](docs/01-requirements.md) | Approved; change request #24 in review |
+| [UX flows, design & prototype](docs/02-ux/README.md) — [open the prototype](https://leandrovp.github.io/binday/mockups/) | Approved; change request #24 in review |
+| Architecture & ADRs (`docs/03-architecture.md`, `docs/adr/`) | In review (#23), being revised after #24 |
 
 ## Data sources
 
