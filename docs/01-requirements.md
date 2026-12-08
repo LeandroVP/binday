@@ -40,7 +40,7 @@ In Basel, every waste type (household waste, paper & carton, green waste, metal�
 | S7 | Home screen with the next pickup per selected waste type |
 | S8 | Export the upcoming pickups to the phone calendar (.ics) |
 | S9 | German and English user interface |
-| S10 | Android app, free, distributed **only through Google Play** (internal testing → closed testing → production) |
+| S10 | Android app, free, distributed **only through Google Play**; v1 is released on the **internal testing** track |
 | S11 | "Delete my data": removes everything stored about the installation on the backend |
 
 ### 4.2 Out of scope (v1) — candidates for later
@@ -49,6 +49,7 @@ In Basel, every waste type (household waste, paper & carton, green waste, metal�
 - Other municipalities (Zurich, St. Gallen first — official open data exists), including Riehen and Bettingen
 - Several addresses per installation
 - Full calendar / list view of all pickups
+- Public release on Google Play (requires a 14-day closed test with at least 12 testers first)
 - F-Droid (not possible: push requires Google Play services)
 - French and Italian
 
@@ -170,7 +171,7 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 | Unexpected cloud costs (bug or abuse). | Bill to the product owner. | Three layers (NF1); only layer 1 acts instantly, billing-based layers lag. |
 | Automatic billing shut-off triggers. | All reminders stop; Google warns resources may be deleted irretrievably; billing must be re-enabled by hand. | Product owner's accepted risk (D7). Server code is redeployed from GitHub; phones re-register their settings automatically (NF3). Runbook in the repository. |
 | The Firebase spend cap is a Preview feature. | May change without notice. | Layers 1 and 3 do not depend on it; re-checked before each release. |
-| Google Play requires a closed test with 12 testers opted in for 14 days before production. | Public release delayed. | Product owner recruits testers before M3; internal testing (up to 100 testers) starts right away. |
+| A public release requires a closed test with 12 real testers opted in for 14 days. | No public listing until testers are found. | v1 uses internal testing, which has no such requirement; testers can be recruited later, e.g. from Basel community channels. |
 | Phones without Google Play services (e.g. recent Huawei). | No reminders. | Not supported; stated in the README. |
 | Data source changes its format or endpoint. | No new dates. | Automated tests against recorded data; failing daily check alerts the maintainers; supplement files as fallback. |
 
@@ -183,13 +184,13 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 | D3 | Default reminder for a newly selected waste type | **1 day before at 19:00** |
 | D4 | How often to check for new dates | ~~Daily, only from two weeks before the last known date~~ **Superseded by D5:** the backend checks once a day all year (one request per day for all users, no phone involved), which also picks up corrections such as holiday shifts. The two-week rule stays for the "not published yet" notification (US-5 AC3). |
 | D5 | How reminders are delivered | Push notifications sent by binday's backend on Firebase, Zurich region (2026-12-08) |
-| D6 | Distribution | ~~APK on GitHub Releases~~ **Google Play only**: internal testing, then a 14-day closed test with at least 12 testers, then production (2026-12-08) |
+| D6 | Distribution | ~~APK on GitHub Releases~~ **Google Play only**: v1 on the internal testing track; a public release (after a 14-day closed test with at least 12 testers) is a later decision (2026-12-08) |
 | D7 | Cost protection | Three layers at the lowest amounts possible: instant limits in code, Cloud Functions spend cap, project billing shut-off; data-deletion risk of the shut-off accepted (2026-12-08) |
 | D8 | Abuse protection | Firebase App Check with Play Integrity from the first build, default strict configuration (Play-recognised app, genuine device); development builds use the App Check debug provider (2026-12-08) |
 
 ## 10. Success criteria for v1
 
-- The product owner uses the app on their own phone for a full month without missing a collection.
+- The product owner uses the app, installed from Google Play's internal testing track, on their own phone for a full month without missing a collection.
 - The switch from 2026 to 2027 dates happens without opening the app.
 - Running cost CHF 0 (within free quotas).
 
