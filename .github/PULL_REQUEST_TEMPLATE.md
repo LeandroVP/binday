@@ -6,7 +6,7 @@ Closes #
 
 ## How to review
 
-<!-- Where to start, what to look at, how to try it (e.g. download the APK artifact from the CI run). -->
+<!-- Where to start, what to look at, how to try it (e.g. the development build produced by the CI run). -->
 
 ## Screenshots
 

@@ -184,7 +184,7 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 | D3 | Default reminder for a newly selected waste type | **1 day before at 19:00** |
 | D4 | How often to check for new dates | ~~Daily, only from two weeks before the last known date~~ **Superseded by D5:** the backend checks once a day all year (one request per day for all users, no phone involved), which also picks up corrections such as holiday shifts. The two-week rule stays for the "not published yet" notification (US-5 AC3). |
 | D5 | How reminders are delivered | Push notifications sent by binday's backend on Firebase, Zurich region (2026-12-08) |
-| D6 | Distribution | ~~APK on GitHub Releases~~ **Google Play only**: v1 on the internal testing track; a public release (after a 14-day closed test with at least 12 testers) is a later decision (2026-12-08) |
+| D6 | Distribution | **Google Play only**, never GitHub Releases: v1 on the internal testing track; a public release (after a 14-day closed test with at least 12 testers) is a later decision (2026-12-08) |
 | D7 | Cost protection | Three layers at the lowest amounts possible: instant limits in code, Cloud Functions spend cap, project billing shut-off; data-deletion risk of the shut-off accepted (2026-12-08) |
 | D8 | Abuse protection | Firebase App Check with Play Integrity from the first build, default strict configuration (Play-recognised app, genuine device); development builds use the App Check debug provider (2026-12-08) |
 
