@@ -170,7 +170,7 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 | Unexpected cloud costs (bug or abuse). | Bill to the product owner. | Three layers (NF1); only layer 1 acts instantly, billing-based layers lag. |
 | Automatic billing shut-off triggers. | All reminders stop; Google warns resources may be deleted irretrievably; billing must be re-enabled by hand. | Product owner's accepted risk (D7). Server code is redeployed from GitHub; phones re-register their settings automatically (NF3). Runbook in the repository. |
 | The Firebase spend cap is a Preview feature. | May change without notice. | Layers 1 and 3 do not depend on it; re-checked before each release. |
-| Closed test needs 12 testers opted in for 14 days (new personal Play account). | Public release delayed. | Product owner recruits testers before M3; internal testing (up to 100 testers) starts right away. |
+| Google Play requires a closed test with 12 testers opted in for 14 days before production. | Public release delayed. | Product owner recruits testers before M3; internal testing (up to 100 testers) starts right away. |
 | Phones without Google Play services (e.g. recent Huawei). | No reminders. | Not supported; stated in the README. |
 | Data source changes its format or endpoint. | No new dates. | Automated tests against recorded data; failing daily check alerts the maintainers; supplement files as fallback. |
 
@@ -183,7 +183,7 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 | D3 | Default reminder for a newly selected waste type | **1 day before at 19:00** |
 | D4 | How often to check for new dates | ~~Daily, only from two weeks before the last known date~~ **Superseded by D5:** the backend checks once a day all year (one request per day for all users, no phone involved), which also picks up corrections such as holiday shifts. The two-week rule stays for the "not published yet" notification (US-5 AC3). |
 | D5 | How reminders are delivered | Push notifications sent by binday's backend on Firebase, Zurich region (2026-12-08) |
-| D6 | Distribution | ~~APK on GitHub Releases~~ **Google Play only**: internal testing, then a 14-day closed test with at least 12 testers (personal developer account), then production (2026-12-08) |
+| D6 | Distribution | ~~APK on GitHub Releases~~ **Google Play only**: internal testing, then a 14-day closed test with at least 12 testers, then production (2026-12-08) |
 | D7 | Cost protection | Three layers at the lowest amounts possible: instant limits in code, Cloud Functions spend cap, project billing shut-off; data-deletion risk of the shut-off accepted (2026-12-08) |
 | D8 | Abuse protection | Firebase App Check with Play Integrity from the first build, default strict configuration (Play-recognised app, genuine device); development builds use the App Check debug provider (2026-12-08) |
 
