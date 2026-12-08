@@ -75,12 +75,21 @@ Title states the type and the day; body states the date and the address. The rel
 
 Body — EN: "Collection on Wed 16 Dec · Steinenvorstadt 12" · DE: "Abfuhr am Mi., 16. Dez. · Steinenvorstadt 12"
 
-### Safety-net notifications (US-5)
+### Service notifications (US-5)
 
 | Case | English | Deutsch |
 |---|---|---|
 | New dates not published yet | **Next collection dates not published yet.** Basel hasn't published the dates after 31 Dec. binday keeps checking every day and will set up your reminders automatically. | **Nächste Abfuhrtermine noch nicht veröffentlicht.** Basel hat die Termine nach dem 31. Dez. noch nicht veröffentlicht. binday prüft täglich und richtet deine Erinnerungen automatisch ein. |
-| Check failed for 7 days | **binday couldn't check for new dates.** Open the app once so it can refresh. | **binday konnte keine neuen Termine abrufen.** Öffne die App einmal, damit sie aktualisieren kann. |
+
+### Delete my data (US-9 AC4)
+
+| Element | English | Deutsch |
+|---|---|---|
+| Settings row | Delete my data | Meine Daten löschen |
+| Dialog title | Delete your data? | Deine Daten löschen? |
+| Dialog text | Your reminders stop and everything binday stores about this phone is deleted from its server. This can't be undone. | Deine Erinnerungen werden beendet und alles, was binday über dieses Handy speichert, wird vom Server gelöscht. Das kann nicht rückgängig gemacht werden. |
+| Confirm / cancel | Delete / Cancel | Löschen / Abbrechen |
+| Error | Couldn't reach binday. Check your connection and try again. | binday ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut. |
 
 ### Tone
 

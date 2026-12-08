@@ -3,174 +3,155 @@
 | | |
 |---|---|
 | **Status** | In review |
-| **Related** | Issue #4 · [Requirements](01-requirements.md) · [UX](02-ux/README.md) · [Decision records](adr/README.md) |
+| **Related** | Issue #4 · [Requirements v1.2](01-requirements.md) · [UX](02-ux/README.md) · [Decision records](adr/README.md) |
 
 ## 1. Summary
 
-binday is an Ionic/Angular app packaged for Android with Capacitor. It has **no backend**: the phone reads public open data directly, keeps all state in one JSON document on the device, and delivers reminders with Android alarms. A daily background job and a small native reminder scheduler make it work for years without the user opening the app. GitHub provides the only infrastructure: CI, a weekly data watch, static supplement data on Pages, and releases.
+binday is an Ionic/Angular app for Android, distributed through Google Play, with a small **Firebase backend in Zurich**. The app collects the user's choices once; the backend keeps Basel's collection dates up to date and, every minute, sends the reminders that are due as **push notifications** through Firebase Cloud Messaging. The phone schedules nothing and does no background work. The backend stores only a pseudonymous installation record: zone, waste types, reminder rules, language and push token, never the address.
 
 ```mermaid
 flowchart LR
   User((User)) -->|sets up once| App
   subgraph Phone["Android phone"]
-    App[binday app<br/>Angular + Ionic]
-    Job[Background job<br/>daily]
-    Sched[Reminder scheduler<br/>native, Kotlin]
-    State[(State document)]
-    OS[Android alarms &<br/>notifications]
-    App --> State
-    Job --> State
-    State --> Sched
-    Sched --> OS
-    OS -->|notification| User
+    App[binday app<br/>Angular + Ionic + Capacitor]
   end
-  App -->|address search, once| Swisstopo[swisstopo API]
-  App -->|zone & dates| Basel[Basel open data API]
-  Job -->|only 2 weeks before data ends| Basel
-  Job -->|only 2 weeks before data ends| Pages[GitHub Pages<br/>supplement data]
+  App -->|address search| Swisstopo[swisstopo API]
+  App -->|zone lookup by coordinates| BaselZones[Basel open data<br/>zones]
+  App <-->|HTTPS API, App Check + anonymous ID| API
+  subgraph Firebase["Firebase project, europe-west6 Zurich"]
+    API[API functions]
+    Dispatcher[Dispatcher<br/>every minute]
+    Daily[Daily data job]
+    DB[(Firestore)]
+    API --> DB
+    Dispatcher --> DB
+    Daily --> DB
+  end
+  Daily -->|all zones, daily| BaselDates[Basel open data<br/>dates]
+  Dispatcher --> FCM[Firebase Cloud Messaging]
+  FCM -->|notification| User
   subgraph GitHub
-    Pages
-    Watch[data-watch<br/>weekly workflow] -->|opens issues| Issues[Issues]
-    Release[GitHub Releases<br/>APK]
+    Repo[Repository<br/>code + supplement data]
+    Actions[GitHub Actions<br/>CI, deploy, release]
   end
-  Watch --> Basel
+  Actions -->|deploy| Firebase
+  Actions -->|upload AAB| Play[Google Play<br/>internal testing]
+  Play -->|install, update| App
 ```
 
-## 2. Constraints that shape everything
+## 2. Drivers
 
-| Constraint | Source | Consequence |
+| Driver | Source | Decision |
 |---|---|---|
-| CHF 0 running cost, no accounts | NF1, NF2 | No backend ([ADR-0003](adr/0003-no-backend.md)) |
-| Configure once, reminders forever | US-5 | Background job + native alarms ([ADR-0006](adr/0006-background-refresh.md), [ADR-0007](adr/0007-native-reminder-scheduler.md)) |
-| Online checks only in the last two weeks of known data | D4 | Network use gated by the coverage window |
-| Basel now, more cities later | S2, 4.2 | Provider interface ([ADR-0004](adr/0004-pluggable-schedule-providers.md)) |
-| Basel open data ends 2026-12-31 | Risk | Supplement data + watch ([ADR-0005](adr/0005-supplement-data-on-github-pages.md)) |
-| Angular/Ionic skills, iOS later | Owner | Ionic + Capacitor ([ADR-0002](adr/0002-ionic-angular-capacitor-android-first.md)) |
+| Set once, reminders forever, Google Play compliant | US-5, NF11, D5 | Server-sent push ([ADR-0003](adr/0003-server-sent-push-reminders.md)) |
+| Data in Switzerland, CHF 0 expected | NF1, NF2 | Firebase in europe-west6 ([ADR-0004](adr/0004-firebase-zurich.md)) |
+| Only genuine installations, each sees only itself | NF12, D8 | API with App Check + anonymous identity ([ADR-0008](adr/0008-api-and-security.md)) |
+| Lowest possible cost cap | D7 | Three layers ([ADR-0010](adr/0010-cost-protection.md)) |
+| Basel now, more cities later; address stays on the phone | S2, US-1 AC2 | Providers split between phone and backend ([ADR-0005](adr/0005-schedule-providers.md)) |
+| Basel data ends 2026-12-31 | Risk | Daily data job + supplement files ([ADR-0006](adr/0006-collection-data-pipeline.md)) |
 
 ## 3. Components
 
 ```mermaid
 flowchart TB
-  subgraph Angular["Angular app (UI)"]
-    Pages2[Pages: onboarding, home,<br/>reminders, settings, about]
-    Facade[AppStore<br/>signals, orchestration]
-    Adapters[Adapters: StateStorage, Http,<br/>ReminderSchedulerPort, Share]
+  subgraph AppC["app/ — Ionic Angular"]
+    Screens[Screens: onboarding, home,<br/>reminders, settings, about]
+    Store[AppStore: local state,<br/>sync, retry]
+    Native[Capacitor plugins: Firebase auth,<br/>App Check, messaging; preferences,<br/>filesystem, share]
   end
-  subgraph Core["Shared core (pure TypeScript, no framework)"]
-    Model[Model & state schema<br/>+ migrations]
-    Providers[ScheduleProvider<br/>BaselProvider, Registry]
-    Planner[Reminder planner<br/>rules × pickups → plan]
-    Refresh[Refresh policy<br/>window, safety nets]
-    Time[Swiss time & DST]
-    Texts[Notification texts DE/EN]
-    Ics[ICS export]
+  subgraph Shared["shared/ — TypeScript, used by app and backend"]
+    Types[Types and schemas]
+    Providers[Providers: Basel resolver + source]
+    Rules[Rule keys and due-reminder logic]
+    Texts[Notification texts EN/DE]
   end
-  subgraph Runner["Background runner (JS bundle)"]
-    Main[refresh handler]
+  subgraph Fn["functions/ — Cloud Functions 2nd gen, Node 24"]
+    Api[api: installation, zones, health]
+    Disp[dispatcher: every minute]
+    Job[daily: data, notices, clean-up, heartbeat]
+    Kill[billing shut-off: budget Pub/Sub]
   end
-  subgraph Native["Android (Kotlin)"]
-    Plugin[ReminderScheduler plugin]
-    Sync[PlanSync]
-    Boot[Boot / update receiver]
-    Worker[Periodic sync worker 6h]
-    Receiver[Alarm receiver → notification]
-  end
-  Pages2 --> Facade --> Core
-  Facade --> Adapters
-  Main --> Core
-  Adapters --> Plugin --> Sync
-  Boot --> Sync
-  Worker --> Sync
-  Sync --> Receiver
+  Screens --> Store --> Native
+  Store --> Shared
+  Fn --> Shared
 ```
 
-| Component | Responsibility | Runs in |
-|---|---|---|
-| **Core** | All domain logic. No Angular, Capacitor, DOM or `Intl` imports, so it runs in the app, in the background runner and in unit tests. Talks to the outside only through ports (`HttpPort`, `StatePort`, `ClockPort`). | App + runner |
-| **Angular app** | Screens from the UX design, `AppStore` (signals) that loads state, calls the core, saves state and asks the scheduler to sync. | WebView |
-| **Background runner** | `refresh` handler: load state → maybe check online → re-plan → save ([ADR-0006](adr/0006-background-refresh.md)). | Runner JS engine, daily |
-| **ReminderScheduler** | Applies `state.plan` to Android alarms; permission, battery and test helpers ([ADR-0007](adr/0007-native-reminder-scheduler.md)). | Native |
+| Component | Responsibility |
+|---|---|
+| **App** | UX screens; local state as the source of truth for settings; sync with the API; zone resolution; Home and calendar export from cached dates; shows reminders received while the app is open as an in-app banner. |
+| **Shared package** | Everything both sides must agree on: types, validation schemas, waste types, providers, rule keys, Swiss time handling, notification texts. |
+| **API** | `PUT`/`DELETE /v1/installation`, `GET /v1/zones/{providerId}/{zone}`, `GET /v1/health`; verifies App Check and identity, validates, rate-limits ([ADR-0008](adr/0008-api-and-security.md)). |
+| **Dispatcher** | Every minute: finds due reminders from rule keys and zone dates, sends via FCM, removes dead tokens ([ADR-0007](adr/0007-reminder-dispatch.md)). |
+| **Daily job** | Updates zone dates and supplements, "not published yet" notices, inactivity clean-up, coverage warnings, dispatcher heartbeat ([ADR-0006](adr/0006-collection-data-pipeline.md), [ADR-0015](adr/0015-monitoring-and-alerting.md)). |
+| **Billing shut-off** | Disables billing when the budget is exceeded ([ADR-0010](adr/0010-cost-protection.md)). |
 
-### Source layout
+### Repository layout
 
 ```text
-src/
-  core/                 shared core (pure TS) — the heart of the app
-    model.ts  state.ts  migrations.ts
-    providers/ provider.ts registry.ts basel/ (basel.provider.ts, mapping.ts, fixtures/)
-    planner/  planner.ts ids.ts
-    refresh/  refresh-policy.ts
-    time/     swiss-time.ts
-    texts/    notification-texts.ts
-    ics/      ics.ts
-  app/                  Angular app
-    store/ app.store.ts
-    adapters/ state-storage.ts http.ts reminder-scheduler.ts share.ts
-    features/ onboarding/ home/ reminders/ settings/ about/
-    shared/   ui components (pickup card, reminder chip, banner…)
-  runner/background.ts  runner entry → bundled to assets/runners/background.js
-  assets/i18n/en.json de.json
-android/app/src/main/java/…/scheduler/   ReminderScheduler plugin, PlanSync, receivers, worker
-docs/data/basel/        supplement JSON + index + schema (served by GitHub Pages)
-e2e/                    Playwright tests
+app/          Ionic Angular app (Capacitor Android project in app/android)
+functions/    Cloud Functions: api, dispatcher, daily, billing-shutoff
+shared/       shared TypeScript package
+data/basel/   supplement files + JSON schema
+docs/         requirements, UX, architecture, ADRs, runbooks, privacy policy (GitHub Pages)
+firebase.json firestore.rules firestore.indexes.json
 ```
 
 ## 4. Data model
 
 ```mermaid
 classDiagram
-  class AppState {
-    schemaVersion: number
-    language: Language
-    address?: ResolvedAddress
-    providerId?: string
-    zone?: string
-    selectedTypes: WasteType[]
+  class Installation {
+    id: string
+    fcmToken: string
+    tokenUpdatedAt: timestamp
+    providerId: string
+    zone: string
+    wasteTypes: string[]
     rules: RulesByType
+    ruleKeys: string[]
+    language: string
+    appVersion: string
+    createdAt: timestamp
+    lastSeenAt: timestamp
+    notPublishedToldFor: string
+  }
+  class Zone {
+    id: string
+    providerId: string
+    zone: string
     pickups: Pickup[]
-    coverageUntil?: LocalDate
-    refresh: RefreshState
-    plan: PlannedNotification[]
-  }
-  class ResolvedAddress {
-    label: string
-    street: string
-    houseNumber: string
-    postcode: string
-    municipality: string
-    bfsNumber: number
-    lat: number
-    lon: number
-  }
-  class ReminderRule {
-    offsetDays: number
-    time: string
+    coverageUntil: string
+    sourceUpdatedAt: timestamp
   }
   class Pickup {
-    date: LocalDate
-    type: WasteType
-    source: DataSource
+    date: string
+    type: string
+    source: string
   }
-  class RefreshState {
-    lastAttempt?: Instant
-    lastSuccess?: Instant
-    notPublishedToldFor?: LocalDate
+  class DispatchRun {
+    id: string
+    status: string
+    sent: number
+    startedAt: timestamp
+    expireAt: timestamp
   }
-  class PlannedNotification {
-    id: number
-    at: number
-    title: string
-    body: string
-    kind: NotificationKind
+  class RateLimit {
+    id: string
+    windowStart: timestamp
+    count: number
   }
-  AppState --> ResolvedAddress
-  AppState --> ReminderRule
-  AppState --> Pickup
-  AppState --> RefreshState
-  AppState --> PlannedNotification
+  Installation --> Zone : zone
+  Zone --> Pickup
 ```
 
-`WasteType` is one of `household`, `paper`, `green`, `metal`, `bulky`, `inert`, `chipping` (see the [design system](02-ux/design-system.md#waste-types)). Size: a year of Basel pickups for one zone is a few hundred entries (well under 100 KB).
+| Collection | Document ID | Notes |
+|---|---|---|
+| `installations` | anonymous user ID | `ruleKeys` = `"HH:MM\|offset\|type"` for the dispatcher query |
+| `zones` | `{providerId}_{zone}` | One document per zone; a year of Basel pickups is well under the 1 MiB limit |
+| `runs` | UTC minute `yyyyMMddHHmm` | Created first by each dispatcher run; TTL deletes after 2 days |
+| `rateLimits` | anonymous user ID | Fixed-window counter |
+
+On the phone, one JSON document in Preferences holds the address, zone, waste types, rules, language, cached dates and sync state ([ADR-0011](adr/0011-app-state-and-sync.md)).
 
 ## 5. Key flows
 
@@ -179,95 +160,95 @@ classDiagram
 ```mermaid
 sequenceDiagram
   autonumber
-  participant UI as App (UI)
-  participant Core
+  participant App
   participant Swisstopo
   participant Basel as Basel open data
-  participant Sched as ReminderScheduler
-  UI->>Swisstopo: search "steinenvorstadt 12"
-  Swisstopo-->>UI: suggestions (label, lat/lon, featureId)
-  UI->>Swisstopo: building record (featureId) → BFS number
-  UI->>Core: registry.find(address) → BaselProvider
-  Core->>Basel: zone at point (dataset 100095)
-  Core->>Basel: dates for zone from today (dataset 100096) [+ supplement]
-  Core-->>UI: zone, types, pickups, coverageUntil
-  UI->>Core: plan(pickups, rules, language, now)
-  UI->>UI: save state
-  UI->>Sched: requestPermission(), sync()
+  participant Firebase as Firebase Auth / App Check / FCM
+  participant API as binday API
+  App->>Swisstopo: search "steinenvorstadt 12"
+  Swisstopo-->>App: suggestions with coordinates and BFS number
+  App->>Basel: zone at point (dataset 100095)
+  Basel-->>App: zone B
+  App->>API: GET /v1/zones/basel/B
+  API-->>App: waste types, pickups, coverage
+  Note over App: user chooses waste types and reminders
+  App->>Firebase: anonymous sign-in, App Check token, notification permission, FCM token
+  App->>API: PUT /v1/installation (zone, types, rules, language, token)
+  API-->>App: 200 — reminders active
 ```
 
-### 5.2 Daily background job
+### 5.2 Reminder dispatch
 
 ```mermaid
-stateDiagram-v2
-  [*] --> LoadState
-  LoadState --> [*]: not configured
-  LoadState --> InWindow: coverageUntil − today ≤ 14 days
-  LoadState --> Replan: otherwise (no network)
-  InWindow --> FetchNew
-  FetchNew --> Merge: success
-  FetchNew --> RecordFailure: error
-  Merge --> Replan
-  RecordFailure --> Replan
-  Replan --> Save: plan incl. safety nets
-  Save --> [*]: native sync applies plan (≤ 6 h)
+sequenceDiagram
+  autonumber
+  participant Scheduler as Cloud Scheduler
+  participant D as Dispatcher
+  participant DB as Firestore
+  participant FCM
+  participant Phone
+  Scheduler->>D: every minute
+  D->>DB: create runs/{minute} (stop if it exists)
+  D->>DB: zones collecting on today, +1, +2, +7 days
+  D->>DB: installations where ruleKeys array-contains-any due keys
+  D->>D: keep matching zones, merge per installation, render text
+  D->>FCM: send (HIGH, channel reminders, TTL until 12:00 pickup day, tag)
+  FCM-->>Phone: notification
+  FCM-->>D: UNREGISTERED tokens
+  D->>DB: delete dead installations, mark run done
 ```
 
-### 5.3 Reminder planning (core)
+### 5.3 Daily data job
 
-1. For each selected type, take its future pickups; for each rule compute the Swiss wall-clock time `pickupDate − offsetDays` at `time`, convert to an instant (DST-safe, own implementation of the EU rule: last Sunday of March / October at 01:00 UTC).
-2. Drop instants in the past (US-4 AC6).
-3. Merge entries at the same instant into one notification (Android throttles alarms that fire together).
-4. Render title/body in the stored language ([design system copy](02-ux/design-system.md#copy)).
-5. Add safety-net entries from the refresh policy ([ADR-0006](adr/0006-background-refresh.md) §4).
-6. Assign deterministic IDs (FNV-1a hash of `kind|instant`, 31 bits).
-
-The native side schedules the nearest 200 entries and tops up as time passes.
+See [user flow 5](02-ux/user-flows.md#5-set-once-notified-forever-daily-data-check) and [ADR-0006](adr/0006-collection-data-pipeline.md).
 
 ## 6. External interfaces
 
-| Interface | Request | Notes |
+| Interface | Called by | Request |
 |---|---|---|
-| swisstopo search | `GET api3.geo.admin.ch/rest/services/api/SearchServer?searchText=…&type=locations&origins=address&sr=4326&limit=10` | Debounced 300 ms, ≥ 3 chars; strip `<b>` from `label`. |
-| swisstopo building | `GET …/MapServer/ch.bfs.gebaeude_wohnungs_register/{featureId}` | BFS municipality number (`ggdenr`). |
-| Basel zone | `GET data.bs.ch/api/explore/v2.1/catalog/datasets/100095/records?where=intersects(geo_shape, geom'POINT(lon lat)')` | Zone key A–H. |
-| Basel dates | `GET …/datasets/100096/exports/json?where=zone="B" and termin>=date'YYYY-MM-DD'&select=termin,art` | Map `art` → `WasteType`; `coverageUntil` = max(`termin`). |
-| Supplement | `GET leandrovp.github.io/binday/data/basel/index.json` then `<year>.json` | Only dates after open-data coverage ([ADR-0005](adr/0005-supplement-data-on-github-pages.md)). |
-
-All responses are validated (shape and date format) before use; invalid data is ignored and the last good state kept.
+| swisstopo search | App | `GET api3.geo.admin.ch/rest/services/api/SearchServer?searchText=…&type=locations&origins=address&sr=4326&limit=10` (≥ 3 chars, debounced) |
+| Basel zones | App | `GET data.bs.ch/api/explore/v2.1/catalog/datasets/100095/records?where=intersects(geo_shape, geom'POINT(lon lat)')` |
+| Basel dates | Daily job | `GET data.bs.ch/api/explore/v2.1/catalog/datasets/100096/exports/json?where=termin>=date'YYYY-MM-DD'&select=termin,art,zone` |
+| FCM HTTP v1 | Dispatcher, daily job | Admin SDK `messaging().send()` |
+| Google Play Developer API | CI release workflow | Upload AAB to internal testing |
 
 ## 7. Cross-cutting concerns
 
-| Concern | Approach |
-|---|---|
-| **Privacy** (NF2) | No analytics, no crash reporting service, no accounts. Coordinates go only to swisstopo/Basel at setup; refreshes send only the zone key. Privacy policy on GitHub Pages. |
-| **Offline** (NF4) | UI renders from state; network only at setup, on explicit refresh, and in the refresh window. |
-| **Errors** | Network errors never clear data. Each failure is recorded in `refresh` and surfaced only through the safety nets and the Home banner. |
-| **Time** | Everything is planned in Europe/Zurich wall-clock time; instants are stored in UTC epoch ms. Tested around DST switches and New Year. |
-| **Security** | HTTPS only; no secrets in the app; release signing keys only in GitHub secrets; dependency updates via Dependabot. Unneeded permissions merged in by plugins (e.g. location from the background runner) are removed in the manifest. |
-| **Accessibility** (NF7) | Ionic components with labels; tested with TalkBack on the manual checklist; font scaling to 200 %. |
-| **Performance** (NF8) | State is small; Home renders from memory; no blocking network on start. |
+| Concern | Approach | Reference |
+|---|---|---|
+| Security | App Check + verified anonymous identity on every request; deny-all Firestore rules; schema validation; rate limits; least-privilege service accounts | [ADR-0008](adr/0008-api-and-security.md) |
+| Privacy | Address on the phone only; data inventory, retention and deletion; Zurich region; no tokens or coordinates in logs | [ADR-0009](adr/0009-data-protection.md) |
+| Cost | Instant limits, functions spend cap, billing shut-off; all at the lowest amounts | [ADR-0010](adr/0010-cost-protection.md) |
+| Reliability | Exactly-once dispatch per minute with catch-up; automatic re-registration from phones; TTL for offline delivery | [ADR-0007](adr/0007-reminder-dispatch.md), [ADR-0011](adr/0011-app-state-and-sync.md) |
+| Time | Swiss wall-clock rules with explicit DST handling; dates as `YYYY-MM-DD` local dates | [ADR-0007](adr/0007-reminder-dispatch.md) |
+| Monitoring | Errors to Error Reporting with e-mail; dispatcher heartbeat; health endpoint; runbooks | [ADR-0015](adr/0015-monitoring-and-alerting.md) |
+| Accessibility | Ionic components with labels; TalkBack on the device checklist; font scaling to 200 % | NF7 |
+| Store compliance | AAB, target API, standard permissions only, data safety form, privacy policy | [ADR-0014](adr/0014-google-play-distribution.md) |
 
 ## 8. Delivery pipeline
 
 ```mermaid
 flowchart LR
-  PR[Pull request] --> CI{ci: lint, unit,<br/>build, e2e, APK}
-  CI -->|green| Review[Product owner review<br/>+ APK on phone]
+  PR[Pull request] --> CI{ci: lint, unit, emulator,<br/>e2e, Android build}
+  CI -->|green| Review[Product owner review]
   Review -->|merge| Main[main]
-  Main --> Tag[tag vX.Y.Z] --> Rel[release workflow:<br/>signed APK → GitHub Release]
-  Cron[weekly data-watch] --> Issue[issue if data needs attention]
+  Main --> Deploy[Deploy backend<br/>Workload Identity Federation]
+  Deploy --> Smoke[Health check]
+  Main --> Tag[tag vX.Y.Z]
+  Tag --> Release[Build signed AAB → Play internal testing]
 ```
 
-## 9. Risks and how we retire them
+## 9. Risks
 
-| Risk | Mitigation | When |
-|---|---|---|
-| Background runner + native scheduler behave differently on real devices than documented | **Technical spike** on the product owner's phone before feature work: daily job, reboot, app update, force stop, battery saver | First M2 issue |
-| Manufacturer battery savers kill background work | Onboarding guide (US-5 AC5) + dead-man's switch notification | M2 |
-| Data source changes format | Validation, fixtures in tests, weekly data watch | M2 |
-| Keystore loss | Offline backup by product owner (ADR-0011) | M3 |
+| Risk | Mitigation |
+|---|---|
+| FCM delivery delays on some devices | High priority, visible notifications only; measured on the product owner's phone in the first feature PR |
+| Billing shut-off stops all reminders | Runbook; automatic re-registration from phones; budget e-mails before shut-off |
+| Spend cap is a Preview feature | Layers 1 and 3 are independent of it |
+| Firebase device plugins' Capacitor 9 release pending | Current release declares compatibility; adopt 9.0 when published |
+| Deploy with Workload Identity Federation lacks a Firebase-specific guide | Standard Google credentials; options brought to the product owner if blocked |
+| Basel data source changes | Validation, fixtures, daily job alerts, supplement files |
 
 ## 10. Decisions
 
-See the [decision log](adr/README.md) for all twelve ADRs.
+See the [decision log](adr/README.md) for all fifteen ADRs.
