@@ -15,9 +15,7 @@ flowchart LR
     A -->|Basel address| T[Waste types]
     T --> R[Reminders]
     R --> P[Allow notifications]
-    P -->|battery saver known to stop apps| B[Battery settings guide]
-    P -->|otherwise| H
-    B --> H
+    P --> H
   end
   H[Home]
   H --> S[Settings]
@@ -29,12 +27,14 @@ flowchart LR
   S --> X
   S --> AB[About & data sources]
   S --> PP[Privacy policy]
+  S --> D[Delete my data]
+  D -->|confirmed| W
   N((Notification)) -->|tap| H
 ```
 
 ## 2. First start: set up in under a minute
 
-US-1, US-2, US-3, US-4 AC5, US-5 AC5.
+US-1, US-2, US-3, US-4 AC5.
 
 ```mermaid
 flowchart TD
@@ -56,12 +56,11 @@ flowchart TD
   rules --> perm[Explain notifications, then ask Android permission]
   perm --> granted{Granted?}
   granted -- no --> denied[Explain why it matters + Open settings link; user may continue]
-  granted -- yes --> oem{Phone brand known to stop background apps?}
-  denied --> oem
-  oem -- yes --> battery[Battery guide with steps for this brand]
-  oem -- no --> plan
-  battery --> plan[Schedule reminders]
-  plan --> home([Home])
+  granted -- yes --> register[Register with binday backend: zone, types, reminders, language]
+  denied --> register
+  register --> ok{Backend reachable?}
+  ok -- no --> retry[Message: could not save reminders, Retry; settings kept on the phone] --> register
+  ok -- yes --> home([Home])
 ```
 
 ## 3. Change reminders
@@ -79,54 +78,48 @@ flowchart TD
   add --> sheet[Sheet: when? same day / 1 day / 2 days / 1 week before, time hh:mm]
   edit --> sheet
   sheet --> save[Save]
-  save --> replan[Re-plan scheduled notifications]
-  del --> replan
-  copy --> replan
-  replan --> editor
+  save --> sync[Save on phone and send to backend]
+  del --> sync
+  copy --> sync
+  sync --> editor
 ```
 
 ## 4. A reminder, from data to notification
 
-US-4. Everything below runs on the phone; no server is involved.
+US-4. The phone does no scheduling; binday's backend sends each reminder at the right minute.
 
 ```mermaid
 sequenceDiagram
   autonumber
-  participant App as binday app
-  participant Data as Basel open data
-  participant Store as Phone storage
-  participant OS as Android
   participant User
-  App->>Data: Dates for my zone
-  Data-->>App: Pickups until last known date
-  App->>Store: Save pickups and settings
-  App->>App: Pickups x reminder rules = reminder times (Swiss time, DST-safe)
-  App->>OS: Schedule the upcoming reminders (rolling window)
-  Note over OS: App can be closed, phone can restart
-  OS->>User: "Paper & carton tomorrow, Wed 16 Dec"
-  User->>OS: Tap notification
-  OS->>App: Open Home
+  participant App as binday app
+  participant Backend as binday backend
+  participant Data as Basel open data
+  participant FCM as Firebase Cloud Messaging
+  App->>Backend: Zone, waste types, reminders, language, push token
+  Backend->>Data: Daily: dates for all zones
+  Note over Backend: Every minute: which reminders are due now? (Swiss time, DST-safe)
+  Backend->>FCM: "Paper & carton tomorrow, Wed 16 Dec"
+  Note over FCM: Phone offline? Delivered on reconnect, until noon of the pickup day
+  FCM->>User: Notification (app may be closed)
+  User->>App: Tap notification → Home
 ```
 
-## 5. Set once, notified forever: background refresh
+## 5. Set once, notified forever: daily data check
 
-US-5. Online checks happen **only** in the two weeks before the last known collection date (decision D4).
+US-5. Runs on binday's backend once a day (decision D5); the phone is not involved.
 
 ```mermaid
 flowchart TD
-  daily([Daily background job]) --> topup[Top up scheduled reminders from stored dates - offline]
-  topup --> window{Last known date within 2 weeks?}
-  window -- no --> sleep([Done until tomorrow - no internet used])
-  window -- yes --> fetch[Check online for new dates]
+  daily([Daily data check on the backend]) --> fetch[Read Basel open data + supplement files]
   fetch --> ok{Check succeeded?}
-  ok -- no --> failed{No successful check for 7 days?}
-  failed -- yes --> n2[Notify once: open binday to refresh] --> sleep2([Try again tomorrow])
-  failed -- no --> sleep2
-  ok -- yes --> newdata{New dates found?}
-  newdata -- yes --> plan[Save dates, schedule reminders with existing settings] --> sleep
-  newdata -- no --> told{User already told?}
-  told -- no --> n1[Notify once: next dates not published yet, binday keeps checking] --> sleep2
-  told -- yes --> sleep2
+  ok -- no --> alert[Alert maintainers; keep last good data] --> done([Done until tomorrow])
+  ok -- yes --> store[Store new or changed dates; reminders use them automatically]
+  store --> window{Last known date within 2 weeks?}
+  window -- no --> done
+  window -- yes --> told{Users of this zone already told?}
+  told -- yes --> done
+  told -- no --> n1[Push once: next dates not published yet, binday keeps checking] --> done
 ```
 
 The home screen shows the same "not published yet" message as a banner while the last known date is less than two weeks away (US-5 AC3, US-6 AC2).
@@ -141,4 +134,7 @@ The home screen shows the same "not published yet" message as a banner while the
 | No waste type selected | Continue button disabled with hint "Choose at least one" | US-2 AC2 |
 | Offline after setup | Home shows the last known data; no error | US-6 AC3, NF4 |
 | Known dates end within two weeks | Banner on Home; one notification (see flow 5) | US-5 AC3 |
-| Pickup date already passed | No reminder is scheduled for it | US-4 AC6 |
+| Pickup date already passed | No reminder is sent for it | US-4 AC6 |
+| Backend not reachable while saving settings | "Could not save your reminders" with Retry; settings stay on the phone and are sent on the next start | NF3 |
+| Phone offline at reminder time | Reminder shown on reconnect, not after 12:00 on the pickup day | US-4 AC7 |
+| Delete my data | Confirmation dialog; then all reminders stop and the app returns to Welcome | US-9 AC4 |
