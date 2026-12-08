@@ -9,7 +9,7 @@
 ## Scope of v1
 
 - 📍 Basel-Stadt addresses (other cities later, via pluggable data providers)
-- 🤖 Android, built to Google Play standards (free APK on GitHub Releases for now); iOS planned. Requires Google Play services.
+- 🤖 Android, free on Google Play (not published yet); iOS planned. Requires Google Play services.
 - 🔔 Several configurable reminders per waste type (e.g. the evening before at 20:00 *and* the same morning at 07:00)
 - 📅 Export pickup dates to your phone calendar
 - 🌐 German & English

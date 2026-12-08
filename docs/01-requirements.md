@@ -40,7 +40,7 @@ In Basel, every waste type (household waste, paper & carton, green waste, metal�
 | S7 | Home screen with the next pickup per selected waste type |
 | S8 | Export the upcoming pickups to the phone calendar (.ics) |
 | S9 | German and English user interface |
-| S10 | Android app that meets all Google Play requirements; v1 distributed for free as an APK on GitHub Releases |
+| S10 | Android app, free, distributed **only through Google Play** (internal testing → closed testing → production) |
 | S11 | "Delete my data": removes everything stored about the installation on the backend |
 
 ### 4.2 Out of scope (v1) — candidates for later
@@ -49,7 +49,6 @@ In Basel, every waste type (household waste, paper & carton, green waste, metal�
 - Other municipalities (Zurich, St. Gallen first — official open data exists), including Riehen and Bettingen
 - Several addresses per installation
 - Full calendar / list view of all pickups
-- Publishing on Google Play (the app is Play-ready; publishing is a later decision, USD 25 one-time)
 - F-Droid (not possible: push requires Google Play services)
 - French and Italian
 
@@ -140,14 +139,14 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 
 | ID | Category | Requirement |
 |---|---|---|
-| NF1 | Cost | Running cost **CHF 0 expected**: the backend stays within Firebase's no-cost quotas. Cost guards: hard limits on server instances and request rates, budget e-mails, and an **automatic billing shut-off** when the monthly budget is exceeded (the backend then pauses instead of incurring cost). One-time: Google Play developer account, USD 25. GitHub features are free for this public repository. |
+| NF1 | Cost | Running cost **CHF 0 expected**: the backend stays within Firebase's no-cost quotas. Cost protection in three layers, all set to the **lowest amounts possible**: (1) instant hard limits in code and configuration (instance caps, rate limits, App Check, security rules); (2) Firebase spend cap on Cloud Functions, which pauses them until the next month; (3) automatic billing shut-off for the whole project. Billing-based layers react with a reporting delay (minutes to hours), so layer 1 is what stops cost immediately. One-time: Google Play developer account (done). GitHub features are free for this public repository. |
 | NF2 | Privacy | No account, no analytics, no tracking, no ads. The backend stores only a pseudonymous installation ID, its push token, collection zone, selected waste types, reminder rules and language; never the address or coordinates. Data is stored in Switzerland (Zurich), deleted on request (S11) and automatically when the app is uninstalled or inactive. GDPR / Swiss FADP compliant by design. |
-| NF3 | Reliability | Reminders arrive with the app closed and after a reboot or app update. Backend failures are detected and alerted automatically. |
+| NF3 | Reliability | Reminders arrive with the app closed and after a reboot or app update. Backend failures are detected and alerted automatically. The phone keeps its settings and re-registers them automatically whenever the backend has lost or does not know them (e.g. after a billing shut-off), without user action. |
 | NF4 | Offline | After setup, the app's screens work offline with the last known data. Reminders need an internet connection (US-4 AC7). |
 | NF5 | Battery & data | The app does no background work; push messages are delivered by Google Play services. |
 | NF6 | Platform | Android 8.0 (API 26) or newer with Google Play services. The code base must allow an iOS build later without rewriting. |
 | NF11 | Store compliance | Meets all current Google Play requirements from the first build: target API level, app bundle, no restricted permissions, data safety declaration, privacy policy, Play App Signing compatible. No store-specific exemptions or workarounds. |
-| NF12 | Security | The backend accepts requests only from genuine, unmodified binday installations on genuine Android devices (Firebase App Check with Play Integrity, in the configuration Firebase documents for apps distributed outside Google Play); each installation can read and change only its own data; per-installation rate limits; secrets never ship in the app. |
+| NF12 | Security | The backend accepts requests only from genuine, unmodified binday installations on genuine Android devices (Firebase App Check with Play Integrity in its default, strictest configuration: app recognised by Google Play, genuine device); each installation can read and change only its own data; per-installation rate limits; secrets never ship in the app. |
 | NF13 | Operability | Backend errors, failed data checks and cost thresholds raise alerts to the maintainers. |
 | NF7 | Accessibility | WCAG 2.1 AA contrast, touch targets ≥ 48 dp, screen-reader labels, supports system font scaling. |
 | NF8 | Performance | Cold start to home screen < 2 s on a mid-range phone. |
@@ -168,11 +167,12 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 |---|---|---|
 | Basel's open data currently ends on **2026-12-31**; the 2027 dates are not published there yet (last year's update came in May). | No reminders in early 2027. | Repository holds supplement files transcribed from the official PDF calendar, published on GitHub Pages. The backend's daily check detects when the open data is updated; US-5 AC3 informs the user. |
 | Phone offline at reminder time. | Late reminder. | Delivered on reconnect until noon of the pickup day (US-4 AC7). |
-| Unexpected cloud costs (bug or abuse). | Bill to the product owner. | Instance and rate limits, App Check (NF12), budget e-mails and automatic billing shut-off (NF1). |
-| Automatic billing shut-off triggers. | Reminders pause until billing is re-enabled. | Budget set well above expected cost; e-mail alerts at 50 % and 90 % first. |
+| Unexpected cloud costs (bug or abuse). | Bill to the product owner. | Three layers (NF1); only layer 1 acts instantly, billing-based layers lag. |
+| Automatic billing shut-off triggers. | All reminders stop; Google warns resources may be deleted irretrievably; billing must be re-enabled by hand. | Product owner's accepted risk (D7). Server code is redeployed from GitHub; phones re-register their settings automatically (NF3). Runbook in the repository. |
+| The Firebase spend cap is a Preview feature. | May change without notice. | Layers 1 and 3 do not depend on it; re-checked before each release. |
+| Closed test needs 12 testers opted in for 14 days (new personal Play account). | Public release delayed. | Product owner recruits testers before M3; internal testing (up to 100 testers) starts right away. |
 | Phones without Google Play services (e.g. recent Huawei). | No reminders. | Not supported; stated in the README. |
 | Data source changes its format or endpoint. | No new dates. | Automated tests against recorded data; failing daily check alerts the maintainers; supplement files as fallback. |
-| Side-loading an APK requires users to allow "install unknown apps". | Friction for non-technical users. | Step-by-step instructions in the README; Google Play or F-Droid later. |
 
 ## 9. Decisions from review
 
@@ -183,9 +183,9 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 | D3 | Default reminder for a newly selected waste type | **1 day before at 19:00** |
 | D4 | How often to check for new dates | ~~Daily, only from two weeks before the last known date~~ **Superseded by D5:** the backend checks once a day all year (one request per day for all users, no phone involved), which also picks up corrections such as holiday shifts. The two-week rule stays for the "not published yet" notification (US-5 AC3). |
 | D5 | How reminders are delivered | Push notifications sent by binday's backend on Firebase, Zurich region (2026-12-08) |
-| D6 | Distribution | Google Play ready from day one; v1 distributed as an APK on GitHub Releases (2026-12-08) |
-| D7 | Cost protection | Instance and rate limits plus automatic billing shut-off when the budget is exceeded (2026-12-08) |
-| D8 | Abuse protection | Firebase App Check with Play Integrity from the first build, configured for apps distributed outside Google Play (Play recognition not required, genuine device required). Requires a Google Play developer account (USD 25), which the product owner creates (2026-12-08) |
+| D6 | Distribution | ~~APK on GitHub Releases~~ **Google Play only**: internal testing, then a 14-day closed test with at least 12 testers (personal developer account), then production (2026-12-08) |
+| D7 | Cost protection | Three layers at the lowest amounts possible: instant limits in code, Cloud Functions spend cap, project billing shut-off; data-deletion risk of the shut-off accepted (2026-12-08) |
+| D8 | Abuse protection | Firebase App Check with Play Integrity from the first build, default strict configuration (Play-recognised app, genuine device); development builds use the App Check debug provider (2026-12-08) |
 
 ## 10. Success criteria for v1
 
@@ -211,4 +211,4 @@ Each story maps to a GitHub issue. **AC** = acceptance criterion.
 |---|---|---|
 | 1.0 | 2026-12-07 | First draft |
 | 1.1 | 2026-12-07 | Review round 1: two-week rule, decisions D1–D4 (PR #20) |
-| 1.2 | 2026-12-08 | Change request #24: reminders sent as push from a backend; Google Play ready; S5, S6, S10, S11; US-4 AC1/AC7, US-5, US-9 AC1/AC3/AC4; NF1–NF6, NF11–NF13; risks; D4 superseded, D5–D8 |
+| 1.2 | 2026-12-08 | Change request #24: reminders sent as push from a backend; distribution only through Google Play; S5, S6, S10, S11; US-4 AC1/AC7, US-5, US-9 AC1/AC3/AC4; NF1–NF6, NF11–NF13; risks; D4 superseded, D5–D8 |
