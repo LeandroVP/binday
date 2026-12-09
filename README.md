@@ -19,9 +19,9 @@
 
 | Document | Status |
 |---|---|
-| [Requirements](docs/01-requirements.md) | Approved; change request #24 in review |
-| [UX flows, design & prototype](docs/02-ux/README.md) — [open the prototype](https://leandrovp.github.io/binday/mockups/) | Approved; change request #24 in review |
-| Architecture & ADRs (`docs/03-architecture.md`, `docs/adr/`) | In review (#23), being revised after #24 |
+| [Requirements](docs/01-requirements.md) | Approved (v1.2) |
+| [UX flows, design & prototype](docs/02-ux/README.md) — [open the prototype](https://leandrovp.github.io/binday/mockups/) | Approved |
+| [Architecture](docs/03-architecture.md) & [decision records](docs/adr/README.md) | In review |
 
 ## Data sources
 
