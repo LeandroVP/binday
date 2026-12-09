@@ -4,7 +4,7 @@
 > Pick your address once, choose the waste types you care about (paper & carton, household waste, green waste…),
 > set when you want to be reminded — and get notified on your phone, year after year, without opening the app again.
 
-**Status:** 🟡 Discovery & design — no app code yet. See the [project milestones](../../milestones).
+**Status:** 🟡 Building v1. See the [project board](https://github.com/users/LeandroVP/projects/3) and [milestones](../../milestones).
 
 ## Scope of v1
 
@@ -22,6 +22,10 @@
 | [Requirements](docs/01-requirements.md) | Approved (v1.2) |
 | [UX flows, design & prototype](docs/02-ux/README.md) — [open the prototype](https://leandrovp.github.io/binday/mockups/) | Approved |
 | [Architecture](docs/03-architecture.md) & [decision records](docs/adr/README.md) | In review |
+
+## Development
+
+See the [development guide](docs/development.md) for prerequisites, commands and the repository layout.
 
 ## Data sources
 

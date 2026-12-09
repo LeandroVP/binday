@@ -39,3 +39,11 @@ ios/DerivedData/
 .DS_Store
 Thumbs.db
 *.log
+
+# Workspace build output
+shared/dist/
+functions/lib/
+
+# Firebase
+.firebase/
+*-debug.log

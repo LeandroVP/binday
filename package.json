@@ -1,0 +1,42 @@
+{
+  "name": "binday",
+  "private": true,
+  "description": "Free waste-collection reminders for Switzerland (Basel first)",
+  "license": "MIT",
+  "repository": "github:LeandroVP/binday",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "shared",
+    "functions",
+    "app"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "build:shared": "npm run build -w shared",
+    "lint": "npm run lint --workspaces --if-present && npm run lint:md",
+    "lint:md": "markdownlint-cli2 \"**/*.md\" \"#**/node_modules\"",
+    "check:diagrams": "node scripts/check-mermaid.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test:unit": "npm run build:shared && npm run test:unit --workspaces --if-present",
+    "test:emulators": "npm run build:shared && npm run build -w functions && firebase emulators:exec --project demo-binday --only auth,firestore,functions \"npm run test:integration -w functions\"",
+    "test:e2e": "npm run test:e2e -w app",
+    "emulators": "npm run build:shared && npm run build -w functions && firebase emulators:start --project demo-binday --only auth,firestore,functions"
+  },
+  "devDependencies": {
+    "firebase-tools": "15.38.1",
+    "jsdom": "^31.0.0",
+    "markdownlint-cli2": "^0.24.2",
+    "mermaid": "^11.12.0"
+  },
+  "allowScripts": {
+    "@firebase/util": false,
+    "@parcel/watcher": false,
+    "esbuild": false,
+    "lmdb": false,
+    "msgpackr-extract": false,
+    "protobufjs": false,
+    "re2": false
+  }
+}
