@@ -1,0 +1,22 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs24",
+      "ignore": ["node_modules", "src", "test", "*.log", "build.mjs", "tsconfig.json", "eslint.config.js"],
+      "predeploy": ["npm run build -w shared --prefix \"$RESOURCE_DIR/..\"", "npm run build --prefix \"$RESOURCE_DIR\""]
+    }
+  ],
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "emulators": {
+    "singleProjectMode": true,
+    "auth": { "port": 9099 },
+    "firestore": { "port": 8080 },
+    "functions": { "port": 5001 },
+    "ui": { "enabled": false }
+  }
+}

@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// The app never reads or writes Firestore directly: all access goes through the
+// binday API, which uses the Admin SDK (docs/adr/0008-api-and-security.md).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@binday/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Types, schemas and domain logic shared by the binday app and backend",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --max-warnings 0 && prettier --check \"src/**/*.ts\"",
+    "test:unit": "vitest run"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@ionic/prettier-config": "^4.0.0",
+    "eslint": "^10.10.0",
+    "prettier": "^3.9.10",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.61.0",
+    "vitest": "^5.1.0"
+  },
+  "prettier": "@ionic/prettier-config"
+}

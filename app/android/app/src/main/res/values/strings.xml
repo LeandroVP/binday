@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">binday</string>
+    <string name="title_activity_main">binday</string>
+    <string name="package_name">io.github.leandrovp.binday</string>
+    <string name="custom_url_scheme">io.github.leandrovp.binday</string>
+</resources>
