@@ -1,5 +1,5 @@
 export { WASTE_TYPES, isWasteType, type WasteType } from './waste-types.js';
-export { type LocalDate, addDays, compareLocalDates, isLocalDate, parseLocalDate } from './local-date.js';
+export { type LocalDate, addDays, compareLocalDates, daysBetween, isLocalDate, parseLocalDate } from './local-date.js';
 export type { Pickup, PickupSource, ResolvedAddress, ZoneKey } from './model.js';
 export {
   type JsonFetcher,
@@ -31,6 +31,14 @@ export {
   zoneKeySchema,
 } from './api.js';
 export { REMINDER_OFFSETS, type ReminderRule, computeRuleKeys, formatRuleKey, reminderRuleSchema } from './rules.js';
+
+export {
+  type MergedPickups,
+  type SupplementFile,
+  mergeSupplement,
+  supplementFileSchema,
+  supplementPickups,
+} from './supplement.js';
 
 /** Region of all backend resources (docs/adr/0004-firebase-zurich.md). */
 export const BACKEND_REGION = 'europe-west6';
