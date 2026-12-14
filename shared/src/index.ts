@@ -17,5 +17,20 @@ export {
   findZoneResolver,
 } from './providers/registry.js';
 
+export {
+  LANGUAGES,
+  MAX_RULES_PER_TYPE,
+  PROVIDER_IDS,
+  type InstallationInput,
+  type Language,
+  type ProviderId,
+  type ZoneResponse,
+  installationInputSchema,
+  zoneDocumentId,
+  zoneDocumentSchema,
+  zoneKeySchema,
+} from './api.js';
+export { REMINDER_OFFSETS, type ReminderRule, computeRuleKeys, formatRuleKey, reminderRuleSchema } from './rules.js';
+
 /** Region of all backend resources (docs/adr/0004-firebase-zurich.md). */
 export const BACKEND_REGION = 'europe-west6';
