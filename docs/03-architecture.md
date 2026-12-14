@@ -107,13 +107,18 @@ classDiagram
     providerId: string
     zone: string
     wasteTypes: string[]
-    rules: RulesByType
+    rules: ReminderRule[]
     ruleKeys: string[]
     language: string
     appVersion: string
     createdAt: timestamp
     lastSeenAt: timestamp
     notPublishedToldFor: string
+  }
+  class ReminderRule {
+    wasteType: string
+    offsetDays: number
+    time: string
   }
   class Zone {
     id: string
@@ -140,6 +145,7 @@ classDiagram
     windowStart: timestamp
     count: number
   }
+  Installation --> ReminderRule
   Installation --> Zone : zone
   Zone --> Pickup
 ```
