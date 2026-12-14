@@ -73,7 +73,7 @@ Title states the type and the day; body states the date and the address. The rel
 | 2 days before | Paper & carton in 2 days | Papier & Karton in 2 Tagen |
 | 1 week before | Paper & carton in one week | Papier & Karton in einer Woche |
 
-Body — EN: "Collection on Wed 16 Dec · Steinenvorstadt 12" · DE: "Abfuhr am Mi., 16. Dez. · Steinenvorstadt 12"
+Body — EN: "Collection on Wed 16 Dec" · DE: "Abfuhr am Mi., 16. Dez." Several pickups in one notification are joined with " · ", for example "Household waste tomorrow · Bulky waste in one week". The address is not part of the text: the backend never knows it.
 
 ### Service notifications (US-5)
 

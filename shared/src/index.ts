@@ -32,5 +32,21 @@ export {
 } from './api.js';
 export { REMINDER_OFFSETS, type ReminderRule, computeRuleKeys, formatRuleKey, reminderRuleSchema } from './rules.js';
 
+export {
+  type ReminderGroup,
+  type RenderedNotification,
+  WASTE_TYPE_NAMES,
+  formatPickupDate,
+  renderReminder,
+} from './notification-texts.js';
+export {
+  type WallClock,
+  dstTransitions,
+  swissInstantAt,
+  swissOffsetMinutes,
+  swissWallClock,
+  wallClockMinutesDue,
+} from './swiss-time.js';
+
 /** Region of all backend resources (docs/adr/0004-firebase-zurich.md). */
 export const BACKEND_REGION = 'europe-west6';
