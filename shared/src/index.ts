@@ -1,5 +1,5 @@
 export { WASTE_TYPES, isWasteType, type WasteType } from './waste-types.js';
-export { type LocalDate, addDays, compareLocalDates, isLocalDate, parseLocalDate } from './local-date.js';
+export { type LocalDate, addDays, compareLocalDates, daysBetween, isLocalDate, parseLocalDate } from './local-date.js';
 export type { Pickup, PickupSource, ResolvedAddress, ZoneKey } from './model.js';
 export {
   type JsonFetcher,
@@ -32,6 +32,13 @@ export {
 } from './api.js';
 export { REMINDER_OFFSETS, type ReminderRule, computeRuleKeys, formatRuleKey, reminderRuleSchema } from './rules.js';
 
+export {
+  type MergedPickups,
+  type SupplementFile,
+  mergeSupplement,
+  supplementFileSchema,
+  supplementPickups,
+} from './supplement.js';
 export {
   type ReminderGroup,
   type RenderedNotification,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, compareLocalDates, isLocalDate, parseLocalDate } from './local-date.js';
+import { addDays, compareLocalDates, daysBetween, isLocalDate, parseLocalDate } from './local-date.js';
 
 describe('isLocalDate', () => {
   it('accepts real calendar dates', () => {
@@ -56,5 +56,19 @@ describe('compareLocalDates', () => {
     expect(compareLocalDates(a, b)).toBeLessThan(0);
     expect(compareLocalDates(b, a)).toBeGreaterThan(0);
     expect(compareLocalDates(a, a)).toBe(0);
+  });
+});
+
+describe('daysBetween', () => {
+  it('counts calendar days across months, years and daylight-saving changes', () => {
+    expect(daysBetween(parseLocalDate('2026-12-14'), parseLocalDate('2026-12-31'))).toBe(17);
+    expect(daysBetween(parseLocalDate('2026-12-31'), parseLocalDate('2027-01-01'))).toBe(1);
+    expect(daysBetween(parseLocalDate('2027-03-27'), parseLocalDate('2027-03-29'))).toBe(2);
+    expect(daysBetween(parseLocalDate('2028-02-28'), parseLocalDate('2028-03-01'))).toBe(2);
+  });
+
+  it('is negative when the second date is earlier and zero for the same date', () => {
+    expect(daysBetween(parseLocalDate('2027-01-01'), parseLocalDate('2026-12-31'))).toBe(-1);
+    expect(daysBetween(parseLocalDate('2027-01-01'), parseLocalDate('2027-01-01'))).toBe(0);
   });
 });
