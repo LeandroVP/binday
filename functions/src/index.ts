@@ -1,22 +1,29 @@
 import { BACKEND_REGION } from '@binday/shared';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { onRequest } from 'firebase-functions/v2/https';
-import { healthReport } from './health.js';
+import { ALLOWED_ORIGINS } from './config.js';
+import { firebaseDeps } from './firebase-deps.js';
+import { handleRequest } from './handler.js';
 
 // Hard limits are the first layer of cost protection (docs/adr/0010-cost-protection.md).
 setGlobalOptions({ region: BACKEND_REGION, maxInstances: 2, timeoutSeconds: 30, memory: '256MiB' });
 
 const VERSION = process.env['K_REVISION'] ?? 'local';
 
-/**
- * binday HTTPS API (docs/adr/0008-api-and-security.md).
- * Only the unauthenticated health endpoint exists so far; installation and zone
- * endpoints with App Check and ID-token verification follow in #28.
- */
-export const api = onRequest((request, response) => {
-  if (request.method === 'GET' && request.path === '/v1/health') {
-    response.status(200).json(healthReport(VERSION));
-    return;
+export { dailyDataJob } from './daily.js';
+
+/** binday HTTPS API (docs/adr/0008-api-and-security.md). */
+export const api = onRequest({ cors: [...ALLOWED_ORIGINS] }, async (request, response) => {
+  const headers: Record<string, string | undefined> = {};
+  for (const [name, value] of Object.entries(request.headers)) {
+    headers[name.toLowerCase()] = Array.isArray(value) ? value[0] : value;
   }
-  response.status(404).json({ error: 'not_found' });
+  const result = await handleRequest(
+    { method: request.method, path: request.path, headers, body: request.body },
+    firebaseDeps(VERSION),
+  );
+  response.set('Cache-Control', 'no-store');
+  for (const [name, value] of Object.entries(result.headers ?? {})) response.set(name, value);
+  if (result.body === undefined) response.status(result.status).end();
+  else response.status(result.status).json(result.body);
 });

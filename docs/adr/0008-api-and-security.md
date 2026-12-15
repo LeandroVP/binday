@@ -29,6 +29,17 @@
 
 **Device side.** The app uses `@capacitor-firebase/authentication` (anonymous sign-in, ID token), `@capacitor-firebase/app-check` (Play Integrity token) and `@capacitor-firebase/messaging` (permission, `reminders` channel, FCM token and refresh), pinned to one aligned version. As of 2026-12-08 the current release (8.7) declares compatibility with Capacitor ≥ 8; the dedicated 9.0 release is pending and will be adopted when published.
 
+## Amendment 2026-12-14
+
+Implemented in #28:
+
+- **Revoked users are rejected.** ID tokens are verified with `checkRevoked`, so a token issued before "Delete my data" (valid for up to an hour) cannot re-create the installation.
+- **Limits:** 30 writes and 120 reads per installation and hour, as fixed-window counters; invalid requests count too. Exceeding them answers HTTP 429 with `Retry-After`.
+- **Rules are a flat list** of `{ wasteType, offsetDays, time }` (at most 10 per waste type) instead of a map by type.
+- **A push token belongs to one installation:** registering a token that another installation holds removes that installation and its Auth user, so a phone never receives reminders twice.
+- **Zone existence is not checked yet:** zones are validated by format. Once the daily job (#9) writes zone documents, `PUT` will also require that the zone exists.
+- The full request and response reference is in [docs/api.md](../api.md).
+
 ## Alternatives considered
 
 | Option | Trade-off |
