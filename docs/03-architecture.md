@@ -133,12 +133,9 @@ classDiagram
     type: string
     source: string
   }
-  class DispatchRun {
-    id: string
-    status: string
-    sent: number
-    startedAt: timestamp
-    expireAt: timestamp
+  class DispatcherState {
+    lastCompleted: number
+    lockedUntil: number
   }
   class RateLimit {
     id: string
@@ -154,7 +151,7 @@ classDiagram
 |---|---|---|
 | `installations` | anonymous user ID | `ruleKeys` = `"HH:MM\|offset\|type"` for the dispatcher query |
 | `zones` | `{providerId}_{zone}` | One document per zone; a year of Basel pickups is well under the 1 MiB limit |
-| `runs` | UTC minute `yyyyMMddHHmm` | Created first by each dispatcher run; TTL deletes after 2 days |
+| `dispatcher` | `state` | Progress of the dispatcher: last completed minute and a lock, so no minute is sent twice and missed minutes are made up |
 | `rateLimits` | anonymous user ID | Fixed-window counter |
 
 On the phone, one JSON document in Preferences holds the address, zone, waste types, rules, language, cached dates and sync state ([ADR-0011](adr/0011-app-state-and-sync.md)).
@@ -194,7 +191,7 @@ sequenceDiagram
   participant FCM
   participant Phone
   Scheduler->>D: every minute
-  D->>DB: create runs/{minute} (stop if it exists)
+  D->>DB: take the lock in dispatcher/state, continue after the last completed minute
   D->>DB: zones collecting on today, +1, +2, +7 days
   D->>DB: installations where ruleKeys array-contains-any due keys
   D->>D: keep matching zones, merge per installation, render text

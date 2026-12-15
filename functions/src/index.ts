@@ -11,6 +11,7 @@ setGlobalOptions({ region: BACKEND_REGION, maxInstances: 2, timeoutSeconds: 30, 
 const VERSION = process.env['K_REVISION'] ?? 'local';
 
 export { dailyDataJob } from './daily.js';
+export { dispatchReminders } from './dispatch.js';
 
 /** binday HTTPS API (docs/adr/0008-api-and-security.md). */
 export const api = onRequest({ cors: [...ALLOWED_ORIGINS] }, async (request, response) => {

@@ -27,6 +27,14 @@ Each installation has rules like "paper, 1 day before, 19:00". Reminders must re
 
 **Cost.** Each minute costs one run document plus the matched installations: about 1,500 reads per day plus the reminders actually sent, well under the 50K free reads.
 
+## Amendment 2026-12-14
+
+Implemented in #12 (`functions/src/dispatcher.ts`). Three refinements:
+
+- **One state document instead of one document per minute.** Checking ten `runs/{minute}` documents on every run would have used about 14,400 reads a day, a large part of the free quota. `dispatcher/state` holds `lastCompleted` (the last fully processed minute) and `lockedUntil`. A run takes the lock in a transaction, processes every minute after `lastCompleted` up to the current one (at most nine minutes back), and advances `lastCompleted` after each minute. A run that crashes leaves a lock that expires after three minutes; the next run continues from `lastCompleted`. That costs about one read and two writes per run and gives the same guarantees: no minute is processed twice, missed minutes are made up. The `runs` collection and its TTL policy are not needed.
+- **Daylight saving** is handled by `wallClockMinutesDue` in `shared/src/swiss-time.ts`: normally the current wall-clock minute; on the spring-forward day, 02:00 to 02:59 are due at 03:00; on the fall-back day, 02:00 to 02:59 count only at their first occurrence. Tests replay every minute of both days and check that each wall-clock minute is handled exactly once.
+- **The notification body contains the pickup date only.** The backend never knows the address (ADR-0009), so the text "Collection on Wed 16 Dec" replaces the design's "… · Steinenvorstadt 12".
+
 ## Alternatives considered
 
 | Option | Trade-off |
