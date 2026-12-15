@@ -23,9 +23,21 @@ const deps = (): HandlerDeps => ({
   now: () => clock,
 });
 
-beforeAll(() => {
+beforeAll(async () => {
   if (getApps().length === 0) initializeApp({ projectId: 'demo-binday' });
   db = getFirestore();
+  // The API accepts a registration only for zones that the daily data job has stored.
+  for (const zone of ['A', 'B', 'C', 'D']) {
+    await db
+      .collection('zones')
+      .doc(`basel_${zone}`)
+      .set({
+        providerId: 'basel',
+        zone,
+        coverageUntil: '2026-12-31',
+        pickups: [{ date: '2026-12-31', type: 'household', source: 'open-data' }],
+      });
+  }
 });
 
 interface TestUser {
@@ -206,6 +218,16 @@ describe('PUT /v1/installation', () => {
     const response = await call('PUT', '/v1/installation', { user, body: registration(patch) });
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ error: 'invalid_input' });
+    expect(await installation(user.uid)).toBeUndefined();
+  });
+
+  it('rejects a zone that the data job has not stored, and stores nothing', async () => {
+    const user = await signInAnonymously();
+    const response = await call('PUT', '/v1/installation', { user, body: registration({ zone: 'Z9' }) });
+    expect(response).toMatchObject({
+      status: 400,
+      body: { error: 'invalid_input', issues: [{ path: 'zone', message: 'unknown zone' }] },
+    });
     expect(await installation(user.uid)).toBeUndefined();
   });
 
