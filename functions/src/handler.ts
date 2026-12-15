@@ -1,5 +1,5 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { PROVIDER_IDS, installationInputSchema, zoneKeySchema } from '@binday/shared';
+import { PROVIDER_IDS, installationInputSchema, zoneDocumentId, zoneKeySchema } from '@binday/shared';
 import { logger } from 'firebase-functions/logger';
 import { type Verifiers, authenticate } from './auth.js';
 import { type ApiRequest, type ApiResponse, HttpError, json, noContent } from './http.js';
@@ -55,6 +55,10 @@ async function route(request: ApiRequest, deps: HandlerDeps): Promise<ApiRespons
         .slice(0, 10)
         .map((issue) => ({ path: issue.path.join('.'), message: issue.message }));
       throw new HttpError(400, 'invalid_input', { issues });
+    }
+    const zone = await deps.db.collection('zones').doc(zoneDocumentId(parsed.data.providerId, parsed.data.zone)).get();
+    if (!zone.exists) {
+      throw new HttpError(400, 'invalid_input', { issues: [{ path: 'zone', message: 'unknown zone' }] });
     }
     await putInstallation(deps.db, uid, parsed.data, deps.now(), deps.deleteAuthUser);
     return json(200, { status: 'ok' });

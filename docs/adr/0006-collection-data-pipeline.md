@@ -16,6 +16,16 @@ Basel's open dataset currently ends on 31 December 2026; the canton publishes th
 4. **Failures** (fetch error, invalid data, unknown labels, zone list changed) keep the last good data and raise an alert to the maintainers ([ADR-0015](0015-monitoring-and-alerting.md)).
 5. **Coverage watch:** when the open data ends within 60 days and no supplement exists for the following year, the job raises a maintainer alert *"prepare Basel supplement for YYYY"*; when the open data covers a year that a supplement covers, it raises *"retire supplement"*.
 
+## Amendment 2026-12-14
+
+Implemented in #9 (`functions/src/data-job.ts`):
+
+- A zone document carries a `contentHash`; the job rewrites a zone only when its hash changes.
+- When a source has no future dates left (the open data has ended), the stored zone documents stay as they are, so the app still knows the coverage.
+- The coverage alert (`supplement_needed`) names the year after the earliest zone end and fires when that end is 60 days away or less. A supplement that the open data has fully caught up with raises `supplement_redundant`.
+- Supplement files are copied into the function bundle by the build and validated by the unit tests (`data/` must contain only valid files).
+- Inactive installations (270 days) are removed by the same job. The dispatcher heartbeat belongs to #32 and the "not published yet" notice to #17.
+
 ## Consequences
 
 - Corrections and next year's dates reach every user within a day, with one request per provider per day.
