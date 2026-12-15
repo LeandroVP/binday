@@ -1,0 +1,15 @@
+{
+  "app": {
+    "name": "binday"
+  },
+  "home": {
+    "title": "binday",
+    "scaffold": "Projektgerüst. Die Bildschirme aus dem UX-Entwurf entstehen in den folgenden Issues.",
+    "wasteTypes": "{{count}} Abfallarten bekannt"
+  },
+  "language": {
+    "label": "Sprache",
+    "en": "English",
+    "de": "Deutsch"
+  }
+}

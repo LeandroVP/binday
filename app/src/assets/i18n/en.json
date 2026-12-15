@@ -1,0 +1,15 @@
+{
+  "app": {
+    "name": "binday"
+  },
+  "home": {
+    "title": "binday",
+    "scaffold": "Project scaffold. The screens from the UX design are built in the following issues.",
+    "wasteTypes": "{{count}} waste types known"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "de": "Deutsch"
+  }
+}

@@ -1,13 +1,28 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>binday</ion-title>
+    <ion-title>{{ 'home.title' | transloco }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <div id="container">
-    <strong>binday</strong>
-    <p>Project scaffold. The screens from the UX design are built in the following issues.</p>
-    <p data-testid="waste-type-count">{{ wasteTypeCount }} waste types known</p>
+    <strong>{{ 'app.name' | transloco }}</strong>
+    <p>{{ 'home.scaffold' | transloco }}</p>
+    <p data-testid="waste-type-count">{{ 'home.wasteTypes' | transloco: { count: wasteTypeCount } }}</p>
+
+    <!-- Temporary: the language switch moves to Settings in #16. -->
+    <ion-segment
+      data-testid="language-switch"
+      [attr.aria-label]="'language.label' | transloco"
+      [value]="languageService.language()"
+      (ionChange)="onLanguageChange($event)"
+    >
+      <ion-segment-button value="en" data-testid="language-en">
+        <ion-label>{{ 'language.en' | transloco }}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="de" data-testid="language-de">
+        <ion-label>{{ 'language.de' | transloco }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
   </div>
 </ion-content>
