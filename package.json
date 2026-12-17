@@ -25,8 +25,8 @@
     "emulators": "npm run build:shared && npm run build -w functions && firebase emulators:start --project demo-binday --only auth,firestore,functions"
   },
   "devDependencies": {
-    "firebase-tools": "15.38.1",
-    "jsdom": "^31.0.0",
+    "firebase-tools": "15.39.0",
+    "jsdom": "^31.3.0",
     "markdownlint-cli2": "^0.24.2",
     "mermaid": "^12.4.1"
   },
